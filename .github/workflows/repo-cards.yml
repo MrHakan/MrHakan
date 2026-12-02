@@ -1,0 +1,48 @@
+name: Repo cards
+
+# Redraws the "Featured repositories" cards (assets/cards/*.svg) with today's
+# stars and forks, and commits them only when a number changed.
+on:
+  schedule:
+    - cron: "41 4 * * *" # daily
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/repo-cards.mjs
+      - assets/cards/src/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-cards
+  cancel-in-progress: true
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Draw the cards
+        run: node scripts/repo-cards.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit if anything changed
+        run: |
+          if [ -z "$(git status --porcelain -- assets/cards)" ]; then
+            echo "Cards unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/cards
+          git commit -m "Update repo card stats"
+          git push

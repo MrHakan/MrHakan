@@ -49,12 +49,12 @@
 
 <div align="center">
 
-<a href="https://github.com/MrHakan/Minecraft-Client"><img width="400" src="https://github-readme-stats.vercel.app/api/pin/?username=MrHakan&amp;repo=Minecraft-Client&amp;description_lines_count=2&amp;bg_color=00000000&amp;title_color=0ea5e9&amp;icon_color=0ea5e9&amp;text_color=7d8590&amp;border_color=7d859055&amp;border_radius=10" alt="Minecraft-Client" /></a>
-<a href="https://github.com/MrHakan/FolderLens"><img width="400" src="https://github-readme-stats.vercel.app/api/pin/?username=MrHakan&amp;repo=FolderLens&amp;description_lines_count=2&amp;bg_color=00000000&amp;title_color=0ea5e9&amp;icon_color=0ea5e9&amp;text_color=7d8590&amp;border_color=7d859055&amp;border_radius=10" alt="FolderLens" /></a>
-<a href="https://github.com/MrHakan/WorldForge"><img width="400" src="https://github-readme-stats.vercel.app/api/pin/?username=MrHakan&amp;repo=WorldForge&amp;description_lines_count=2&amp;bg_color=00000000&amp;title_color=0ea5e9&amp;icon_color=0ea5e9&amp;text_color=7d8590&amp;border_color=7d859055&amp;border_radius=10" alt="WorldForge" /></a>
-<a href="https://github.com/MrHakan/lsaffe"><img width="400" src="https://github-readme-stats.vercel.app/api/pin/?username=MrHakan&amp;repo=lsaffe&amp;description_lines_count=2&amp;bg_color=00000000&amp;title_color=0ea5e9&amp;icon_color=0ea5e9&amp;text_color=7d8590&amp;border_color=7d859055&amp;border_radius=10" alt="lsaffe" /></a>
-<a href="https://github.com/MrHakan/FTPortal"><img width="400" src="https://github-readme-stats.vercel.app/api/pin/?username=MrHakan&amp;repo=FTPortal&amp;description_lines_count=2&amp;bg_color=00000000&amp;title_color=0ea5e9&amp;icon_color=0ea5e9&amp;text_color=7d8590&amp;border_color=7d859055&amp;border_radius=10" alt="FTPortal" /></a>
-<a href="https://github.com/MrHakan/gdpi-tray"><img width="400" src="https://github-readme-stats.vercel.app/api/pin/?username=MrHakan&amp;repo=gdpi-tray&amp;description_lines_count=2&amp;bg_color=00000000&amp;title_color=0ea5e9&amp;icon_color=0ea5e9&amp;text_color=7d8590&amp;border_color=7d859055&amp;border_radius=10" alt="gdpi-tray" /></a>
+<a href="https://github.com/MrHakan/Minecraft-Client"><img width="400" src="assets/cards/minecraft-client.svg" alt="Minecraft-Client (Agalar Hack): an anarchy utility mod for Minecraft, shown over a blocky night landscape with an ESP box and the module list" /></a>
+<a href="https://github.com/MrHakan/FolderLens"><img width="400" src="assets/cards/folderlens.svg" alt="FolderLens: see what takes up space on your PC, shown over its treemap with a magnifying glass" /></a>
+<a href="https://github.com/MrHakan/deadlock-modkit"><img width="400" src="assets/cards/deadlock-modkit.svg" alt="Deadlock Modkit: custom heroes, a mod manager and a counter-item HUD for Deadlock, in an art deco brass frame with a hero from its model studio" /></a>
+<a href="https://github.com/MrHakan/lsaffe"><img width="400" src="assets/cards/lsaffe.svg" alt="lsaffe (DeckWatch): offline Android app for shipboard LSA and FFE inspections, shown over its isometric deck stack" /></a>
+<a href="https://github.com/MrHakan/FTPortal"><img width="400" src="assets/cards/ftportal.svg" alt="FTPortal: share files on your local network between Windows, Android, iOS and the browser" /></a>
+<a href="https://github.com/MrHakan/gdpi-tray"><img width="400" src="assets/cards/gdpi-tray.svg" alt="gdpi-tray: GoodbyeDPI for only the apps you pick, shown as its window and green tray tile on a Windows desktop" /></a>
 
 </div>
 
