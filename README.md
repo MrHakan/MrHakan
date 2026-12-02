@@ -11,6 +11,7 @@
 [![Website](https://img.shields.io/badge/Website-mrhakan.github.io-0ea5e9?style=flat&logo=githubpages&logoColor=white)](https://mrhakan.github.io)
 ![Discord](https://img.shields.io/discord/741224185522683914?label=Discord&style=flat&logo=discord&logoColor=white&color=5865F2)
 [![GitHub followers](https://img.shields.io/github/followers/MrHakan?label=Followers&style=flat&logo=github&color=0b3d91)](https://github.com/MrHakan?tab=followers)
+[![Total downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fgh-stats.mrhakan.workers.dev%2Fdownloads.json&style=flat&logo=github&logoColor=white)](https://github.com/MrHakan?tab=repositories)
 ![Profile Views](https://komarev.com/ghpvc/?username=MrHakan&label=Profile%20views&color=0ea5e9&style=flat)
 [![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/MrHakan/badge.svg)](https://hub.xerj.org/contributors/MrHakan)
 
