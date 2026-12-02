@@ -1,7 +1,8 @@
 name: Snake contribution graph
 
-# Draws the contribution graph as a snake animation and publishes the SVGs to the
-# `output` branch, which README.md embeds. Uses only the default GITHUB_TOKEN.
+# Draws the contribution graph as a snake animation, plus the stats, top
+# languages and activity cards (scripts/stats-cards.mjs), and publishes the SVGs
+# to the `output` branch, which README.md embeds. Uses only the default GITHUB_TOKEN.
 on:
   schedule:
     - cron: "17 3 * * *" # daily
@@ -21,6 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate the stats cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/stats-cards.mjs ${{ github.repository_owner }} dist
+
       - name: Generate snake SVGs
         uses: Platane/snk@v3
         with:
