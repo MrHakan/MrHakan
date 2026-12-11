@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160" viewBox="0 0 400 160" role="img" aria-labelledby="t d" data-stars="1" data-forks="0">
+<title id="t">fortnite-pirate-shop-autoclaim</title>
+<desc id="d">Pirate Shop Auto-Claim: a treasure chest of item tiles marked FREE and its live dashboard counting claimed items.</desc>
+<!-- Drawn by scripts/repo-cards.mjs: change that and run it again rather than editing this file. -->
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+.mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+<clipPath id="card"><rect width="400" height="160" rx="10"/></clipPath>
+<linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#120c06" stop-opacity=".96"/>
+<stop offset=".44" stop-color="#120c06" stop-opacity=".88"/>
+<stop offset=".62" stop-color="#120c06" stop-opacity=".38"/>
+<stop offset=".78" stop-color="#120c06" stop-opacity="0"/>
+</linearGradient>
+
+</defs>
+<g clip-path="url(#card)">
+<rect width="400" height="160" fill="#120c06"/>
+<rect x="200" width="200" height="160" fill="#f59e0b" fill-opacity=".12"/>
+<rect width="400" height="160" fill="url(#scrim)"/>
+
+</g>
+<rect x=".5" y=".5" width="399" height="159" rx="9.5" fill="none" stroke="#f59e0b" stroke-opacity=".45"/>
+<text x="20" y="30" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#f59e0b">TAMPERMONKEY USERSCRIPT</text><text x="20" y="53" font-size="19" font-weight="700" fill="#ffffff">Pirate Shop Auto-Claim</text><text x="20" y="77" font-size="12" fill="#c9d1d9">Claims every free Item Shop item</text><text x="20" y="94" font-size="12" fill="#c9d1d9">while Pirate Shop Access is active.</text><g font-size="11.5" fill="#9aa7b8"><circle cx="25" cy="137" r="5" fill="#f1e05a" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"/><text x="35" y="141">JavaScript</text><path transform="translate(113 130.5) scale(.75)" fill="#9aa7b8" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/><text x="129" y="141">1</text><path transform="translate(148.8 130.5) scale(.75)" fill="#9aa7b8" d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/><text x="164.8" y="141">0</text></g>
+</svg>

@@ -36,6 +36,19 @@
 
 </details>
 
+## Latest projects
+
+<div align="center">
+
+<a href="https://github.com/MrHakan/bridge3d"><img width="400" src="assets/cards/bridge3d.svg" alt="Bridge 3D: a ship's bridge simulator in the browser, with an ECDIS chart, a radar sweep and the 3D bridge view over the Istanbul Strait" /></a>
+<a href="https://github.com/MrHakan/weather-map-game"><img width="400" src="assets/cards/weather-map-game.svg" alt="Weather Map Game: learn to read surface pressure charts by playing, as a pilot, a mariner or just curious" /></a>
+<a href="https://github.com/MrHakan/science-around-us"><img width="400" src="assets/cards/science-around-us.svg" alt="Science Around Us: an interactive field guide to everyday science, every idea with a hands-on lab" /></a>
+<a href="https://github.com/MrHakan/fortnite-pirate-shop-autoclaim"><img width="400" src="assets/cards/pirate-shop-autoclaim.svg" alt="Pirate Shop Auto-Claim: a Tampermonkey userscript that claims every free Fortnite Item Shop item while Pirate Shop Access is active" /></a>
+
+<sub>Open them in your browser: <a href="https://mrhakan.github.io/bridge3d/">Bridge 3D</a> · <a href="https://mrhakan.github.io/weather-map-game/">Weather Map Game</a> · <a href="https://mrhakan.github.io/science-around-us/">Science Around Us</a></sub>
+
+</div>
+
 ## Now playing: age of troll
 
 <div align="center">
