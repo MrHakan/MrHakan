@@ -5,24 +5,54 @@
 <style>
 text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
 .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
-
+.wFlowCCW { stroke-dasharray: 7 10; animation: wCCW 7s linear infinite; }
+@keyframes wCCW { to { stroke-dashoffset: -34; } }
+.wFlowCW { stroke-dasharray: 5 9; animation: wCW 9s linear infinite; }
+@keyframes wCW { to { stroke-dashoffset: -28; } }
+.wPulse { transform-box: fill-box; transform-origin: center; animation: wHalo 4s ease-in-out infinite; }
+@keyframes wHalo { 50% { transform: scale(1.16); opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 <defs>
 <clipPath id="card"><rect width="400" height="160" rx="10"/></clipPath>
 <linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#071426" stop-opacity=".96"/>
-<stop offset=".44" stop-color="#071426" stop-opacity=".88"/>
-<stop offset=".62" stop-color="#071426" stop-opacity=".38"/>
-<stop offset=".78" stop-color="#071426" stop-opacity="0"/>
+<stop offset="0" stop-color="#0a1626" stop-opacity=".96"/>
+<stop offset=".44" stop-color="#0a1626" stop-opacity=".88"/>
+<stop offset=".62" stop-color="#0a1626" stop-opacity=".38"/>
+<stop offset=".78" stop-color="#0a1626" stop-opacity="0"/>
 </linearGradient>
-
+<linearGradient id="wSea" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0a1626"/><stop offset=".55" stop-color="#0e2036"/><stop offset="1" stop-color="#132a45"/>
+</linearGradient>
+<radialGradient id="wLowGlow" gradientUnits="userSpaceOnUse" cx="290" cy="58" r="78">
+<stop offset="0" stop-color="#ef4444" stop-opacity=".16"/><stop offset=".6" stop-color="#ef4444" stop-opacity=".04"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wHiGlow" gradientUnits="userSpaceOnUse" cx="370" cy="126" r="68">
+<stop offset="0" stop-color="#3b82f6" stop-opacity=".18"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+</radialGradient>
 </defs>
 <g clip-path="url(#card)">
-<rect width="400" height="160" fill="#071426"/>
-<rect x="200" width="200" height="160" fill="#f87171" fill-opacity=".12"/>
+<rect width="400" height="160" fill="#0a1626"/>
+<rect width="400" height="160" fill="url(#wSea)"/><rect width="400" height="160" fill="url(#wLowGlow)"/><rect width="400" height="160" fill="url(#wHiGlow)"/><g fill="none" stroke="#2c4b6e" stroke-opacity=".35" stroke-width=".6">
+<path d="M130 28 Q270 46 405 22"/><path d="M130 82 Q270 100 405 76"/><path d="M130 136 Q270 154 405 130"/>
+<path d="M185 -5 Q196 80 178 165"/><path d="M258 -5 Q264 80 256 165"/><path d="M332 -5 Q334 80 338 165"/>
+</g><g fill="#192e46" fill-opacity=".68" stroke="#36597f" stroke-opacity=".55" stroke-width=".75">
+<path d="M148 162 L156 134 L178 122 L202 126 L216 108 L236 112 L248 92 L274 88 L292 74 L322 78 L342 92 L372 86 L402 96 L402 162 Z"/>
+<path d="M254 -4 L268 18 L286 24 L306 16 L332 22 L352 10 L376 14 L394 -4 Z"/>
+<path d="M214 54 L224 42 L236 48 L232 62 L218 64 Z"/>
+</g><g fill="none" stroke-linejoin="round"><path d="M290 42 C304 42 315 48 317 57 C318 67 307 75 292 77 C279 79 271 74 268 65 C265 53 275 42 290 42 Z" stroke="#6f95bd" stroke-opacity="0.48" stroke-width="1"/><path d="M290 27 C315 27 336 39 341 56 C344 68 331 82 312 91 C295 99 282 101 273 107 C264 98 250 86 249 67 C248 44 266 27 290 27 Z" stroke="#6f95bd" stroke-opacity="0.48" stroke-width="1"/><path d="M292 10 C328 10 361 28 369 54 C374 71 354 92 329 107 C305 121 278 124 261 137 C246 123 226 103 226 71 C226 35 255 10 292 10 Z" stroke="#6f95bd" stroke-opacity="0.48" stroke-width="1"/><path d="M200 162 C196 124 202 82 210 42 C218 14 234 -4 264 -6" stroke="#6f95bd" stroke-opacity="0.48" stroke-width="1"/><path d="M294 162 C302 140 318 124 338 112 C356 101 378 92 404 88" stroke="#9cc0e6" stroke-opacity="0.72" stroke-width="1.5"/><path d="M324 162 C326 134 344 106 372 99 C386 96 396 98 404 102" stroke="#6f95bd" stroke-opacity="0.48" stroke-width="1"/><path d="M348 162 C348 139 358 117 374 112 C386 109 396 113 404 120" stroke="#6f95bd" stroke-opacity="0.48" stroke-width="1"/></g><g fill="none" stroke-linecap="round">
+<path class="wFlowCCW" d="M290 34 C269 34 256 49 257 66 C258 84 275 94 294 90 C316 85 332 70 331 55 C329 41 311 34 290 34 Z" stroke="#7dd3fc" stroke-opacity=".58" stroke-width="1.1"/>
+<path class="wFlowCW" d="M352 152 C352 135 361 119 374 116 C385 114 393 118 398 126" stroke="#93c5fd" stroke-opacity=".5" stroke-width="1"/>
+</g><text x="270" y="44" font-size="6.4" font-weight="600" text-anchor="middle" fill="#a8c7e8" paint-order="stroke" stroke="#0c1b2e" stroke-width="2.4" stroke-linejoin="round">996</text><text x="252" y="24" font-size="6.4" font-weight="600" text-anchor="middle" fill="#a8c7e8" paint-order="stroke" stroke="#0c1b2e" stroke-width="2.4" stroke-linejoin="round">1004</text><text x="324" y="132" font-size="6.4" font-weight="600" text-anchor="middle" fill="#a8c7e8" paint-order="stroke" stroke="#0c1b2e" stroke-width="2.4" stroke-linejoin="round">1012</text><text x="366" y="102" font-size="6.4" font-weight="600" text-anchor="middle" fill="#a8c7e8" paint-order="stroke" stroke="#0c1b2e" stroke-width="2.4" stroke-linejoin="round">1016</text>
 <rect width="400" height="160" fill="url(#scrim)"/>
-
+<path d="M287 74 L280 92 L270 114 L258 134 L246 154" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polygon points="284.4,80.7 288.8,86.3 281.8,87.4" fill="#3b82f6"/><polygon points="277.6,97.4 281.6,103.2 274.6,103.9" fill="#3b82f6"/><polygon points="270.1,113.8 273.5,120 266.4,119.9" fill="#3b82f6"/><polygon points="260.9,129.2 264.3,135.4 257.2,135.4" fill="#3b82f6"/><polygon points="251.6,144.6 255,150.9 247.9,150.8" fill="#3b82f6"/><path d="M300 56 L322 54 L346 58 L372 66 L398 76" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M308.2 55.3 A3.8 3.8 0 0 1 315.7 54.6 Z" fill="#ef4444"/><path d="M328 55 A3.8 3.8 0 0 1 335.5 56.3 Z" fill="#ef4444"/><path d="M347.7 58.5 A3.8 3.8 0 0 1 355 60.8 Z" fill="#ef4444"/><path d="M366.8 64.4 A3.8 3.8 0 0 1 374.1 66.6 Z" fill="#ef4444"/><path d="M385.6 71.2 A3.8 3.8 0 0 1 392.7 74 Z" fill="#ef4444"/><circle class="wPulse" cx="290" cy="58" r="11" fill="#f5b83d" fill-opacity=".12" stroke="#f5b83d" stroke-opacity=".78" stroke-width="1" stroke-dasharray="2.6 2.4"/><text x="290" y="63" font-size="16" font-weight="800" text-anchor="middle" fill="#ff5c6c" paint-order="stroke" stroke="#0a1626" stroke-width="3.2" stroke-linejoin="round">L</text><text x="290" y="73" font-size="6.8" font-weight="700" text-anchor="middle" fill="#e2ecf7" paint-order="stroke" stroke="#0a1626" stroke-width="2.4">992</text><text x="374" y="132" font-size="16" font-weight="800" text-anchor="middle" fill="#60a5fa" paint-order="stroke" stroke="#0a1626" stroke-width="3.2" stroke-linejoin="round">H</text><text x="374" y="142" font-size="6.8" font-weight="700" text-anchor="middle" fill="#e2ecf7" paint-order="stroke" stroke="#0a1626" stroke-width="2.4">1024</text><g>
+<path d="M317.6 101.1 L309.1 119.2 M309.1 119.2 L301.5 117.9 M310.9 115.4 L303.2 114 M312.7 111.6 L308.5 110.8" fill="none" stroke="#eef5fc" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="319" cy="98" r="3.4" fill="#0c1c30" stroke="#eef5fc" stroke-width="1.2"/>
+<path d="M319 94.6 A3.4 3.4 0 0 1 319 101.4 Z" fill="#eef5fc"/>
+<text x="312.5" y="93.5" font-size="6.6" font-weight="700" text-anchor="end" fill="#fb7185" paint-order="stroke" stroke="#0a1626" stroke-width="2.2">18</text>
+<text x="311.5" y="106.5" font-size="6.6" font-weight="700" text-anchor="end" fill="#4ade80" paint-order="stroke" stroke="#0a1626" stroke-width="2.2">14</text>
+<text x="325.5" y="93.5" font-size="6.4" font-weight="700" fill="#e2ecf7" paint-order="stroke" stroke="#0a1626" stroke-width="2.2">084</text>
+</g>
 </g>
 <rect x=".5" y=".5" width="399" height="159" rx="9.5" fill="none" stroke="#f87171" stroke-opacity=".45"/>
 <text x="20" y="30" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#f87171">PILOT · MARINER · CURIOUS</text><text x="20" y="53" font-size="19" font-weight="700" fill="#ffffff">Weather Map Game</text><text x="20" y="77" font-size="12" fill="#c9d1d9">Learn to read surface pressure</text><text x="20" y="94" font-size="12" fill="#c9d1d9">charts by playing. Turkish and English.</text><g font-size="11.5" fill="#9aa7b8"><circle cx="25" cy="137" r="5" fill="#3178c6" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"/><text x="35" y="141">TypeScript</text><path transform="translate(113 130.5) scale(.75)" fill="#9aa7b8" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/><text x="129" y="141">1</text><path transform="translate(148.8 130.5) scale(.75)" fill="#9aa7b8" d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/><text x="164.8" y="141">0</text></g>

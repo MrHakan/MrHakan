@@ -622,24 +622,627 @@ ${win}`,
 // text column (the left ~55 % sits under the scrim).
 // ===================================================================
 
-// bridge3d: TODO art.
+// ===================================================================
+// bridge3d: X-band radar PPI over the Istanbul Strait with amber land
+// echoes, bridge return, rotating sweep and ARPA targets, over subtle
+// S-52 ECDIS contours and TSS lanes.
+// ===================================================================
 function bridgeArt(c) {
-    return { back: `<rect x="200" width="200" height="${H}" fill="${c.accent}" fill-opacity=".12"/>` };
+    const rnd = random(3105);
+    const CX = 318, CY = 80, R = 54;
+    const RAD = Math.PI / 180;
+    const pt = (deg, r) => [n1(CX + Math.sin(deg * RAD) * r), n1(CY - Math.cos(deg * RAD) * r)];
+
+    const defs = `
+<radialGradient id="bSea" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="145">
+<stop offset="0" stop-color="#0b1e36"/><stop offset=".55" stop-color="#071324"/><stop offset="1" stop-color="#050d1c"/>
+</radialGradient>
+<radialGradient id="bWell" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#0a182b"/><stop offset=".72" stop-color="#050c18"/><stop offset="1" stop-color="#03070f"/>
+</radialGradient>
+<radialGradient id="bLand" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="${R}">
+<stop offset=".25" stop-color="#8c4c08" stop-opacity=".68"/><stop offset=".68" stop-color="#5c3005" stop-opacity=".46"/><stop offset="1" stop-color="#1c1106" stop-opacity=".28"/>
+</radialGradient>
+<clipPath id="bPpi"><circle cx="${CX}" cy="${CY}" r="${R}"/></clipPath>`;
+
+    // Subtle S-52 ECDIS background (depth contours, graticule & TSS separation arrows)
+    // fading naturally under the scrim to the left.
+    let back = `<rect width="${W}" height="${H}" fill="url(#bSea)"/>`;
+    back += `<g stroke="#1b3a5c" stroke-opacity=".34" stroke-width=".6" fill="none">`;
+    for (const x of [170, 210, 250]) back += `<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+    for (const y of [32, 80, 128]) back += `<line x1="140" y1="${y}" x2="${W}" y2="${y}"/>`;
+    back += `</g>`;
+    // Depth contours & faint TSS lane in the approach left of the PPI.
+    back += `<g fill="none" stroke-linecap="round">
+<path d="M168 160 C176 122 192 104 206 78 C218 54 222 26 234 0" stroke="#1d4d78" stroke-opacity=".42" stroke-width="1"/>
+<path d="M188 160 C196 126 212 108 224 80 C236 54 242 28 252 0" stroke="#256396" stroke-opacity=".35" stroke-width=".8"/>
+<path d="M214 156 L228 118 L244 74 L258 22" stroke="#c545c3" stroke-opacity=".28" stroke-width="2.2" stroke-dasharray="6 4"/>
+<path d="M224 132 L231 114 M228 117 L231 114 L233 118" stroke="#c545c3" stroke-opacity=".38" stroke-width="1"/>
+<path d="M238 90 L245 72 M242 75 L245 72 L247 76" stroke="#c545c3" stroke-opacity=".38" stroke-width="1"/>
+</g>`;
+
+    // Outer PPI housing shadow + well.
+    back += `<circle cx="${CX}" cy="${CY}" r="${R + 9}" fill="#03070e" fill-opacity=".68"/>`;
+    back += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#bWell)"/>`;
+
+    // Inside the PPI: organic amber-gold Bosphorus land echoes, bridge return, range rings, sweep, targets.
+    const euroCoast = 'M314 22 C310 31 301 38 302 47 C303 55 305 58 298 67 C291 76 291 84 296 95 C300 104 291 115 284 126 C280 132 277 137 274 142';
+    const euroOuter = `${euroCoast} L256 142 L256 22 Z`;
+    const asiaCoast = 'M336 22 C332 32 324 41 325 49 C326 57 328 60 322 69 C316 78 317 86 322 97 C326 106 318 117 312 128 C309 134 306 138 304 142';
+    const asiaOuter = `${asiaCoast} L378 142 L378 22 Z`;
+
+    let ppi = '';
+    // Land echo bodies (radially fading radar-shadow interior + brighter ridge + hot shoreline returns).
+    ppi += `<path d="${euroOuter}" fill="url(#bLand)"/>`;
+    ppi += `<path d="${asiaOuter}" fill="url(#bLand)"/>`;
+    ppi += `<path d="${euroCoast}" fill="none" stroke="#d9890e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".72"/>`;
+    ppi += `<path d="${asiaCoast}" fill="none" stroke="#d9890e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".72"/>`;
+    ppi += `<path d="${euroCoast}" fill="none" stroke="#ffe448" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/>`;
+    ppi += `<path d="${asiaCoast}" fill="none" stroke="#ffe448" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/>`;
+    // Speckled inland terrain returns and coastal returns.
+    let speck = '';
+    for (let i = 0; i < 42; i++) {
+        const ang = rnd() * Math.PI * 2, dist = 16 + rnd() * (R - 18);
+        const x = n1(CX + Math.cos(ang) * dist), y = n1(CY + Math.sin(ang) * dist);
+        const chCenter = 313 - (y - 80) * 0.28;
+        if (Math.abs(x - chCenter) < 13) continue;
+        const hot = rnd() > .62;
+        speck += `<rect x="${x}" y="${y}" width="${hot ? 2.1 : 1.4}" height="${hot ? 1.7 : 1.3}" fill="${hot ? '#f5b82e' : '#b8680c'}" opacity="${n2(.28 + rnd() * .48)}"/>`;
+    }
+    // Sea clutter speckles close to own ship.
+    for (let i = 0; i < 14; i++) {
+        const ang = rnd() * Math.PI * 2, dist = 4 + rnd() * 10;
+        speck += `<circle cx="${n1(CX + Math.cos(ang) * dist)}" cy="${n1(CY + Math.sin(ang) * dist)}" r=".7" fill="#e09810" opacity="${n2(.25 + rnd() * .35)}"/>`;
+    }
+    ppi += speck;
+
+    // Bosphorus suspension bridge radar echo spanning the narrows.
+    ppi += `<line x1="297" y1="54" x2="330" y2="58" stroke="#e09810" stroke-width="2.1" stroke-opacity=".75"/>`;
+    ppi += `<line x1="298" y1="54" x2="329" y2="58" stroke="#ffe866" stroke-width=".95" stroke-dasharray="2.4 1.2"/>`;
+    ppi += `<circle cx="304" cy="54.8" r="1.35" fill="#fff29a"/><circle cx="323" cy="57.1" r="1.35" fill="#fff29a"/>`;
+
+    // Rotating sweep wedge + leading ray (anchored at PPI center).
+    const wedges = [[0, 4, .18], [4, 10, .12], [10, 18, .075], [18, 28, .04], [28, 42, .018]];
+    let sweep = '';
+    for (const [a0, a1, op] of wedges) {
+        const [x0, y0] = pt(-a0, R), [x1, y1] = pt(-a1, R);
+        sweep += `<path d="M${CX} ${CY} L${x0} ${y0} A${R} ${R} 0 0 0 ${x1} ${y1} Z" fill="#ffc642" fill-opacity="${op}"/>`;
+    }
+    const [sx, sy] = pt(0, R);
+    sweep += `<line x1="${CX}" y1="${CY}" x2="${sx}" y2="${sy}" stroke="#ffe680" stroke-width="1.15" stroke-opacity=".78"/>`;
+    ppi += `<g class="bSweep">${sweep}</g>`;
+
+    // Range rings (green phosphor).
+    for (const f of [1 / 3, 2 / 3]) {
+        ppi += `<circle cx="${CX}" cy="${CY}" r="${n1(R * f)}" fill="none" stroke="#36845c" stroke-opacity=".55" stroke-width=".75"/>`;
+    }
+    // Heading line (018° along the strait) & dashed stern line.
+    const [hx, hy] = pt(18, R), [stx, sty] = pt(198, R);
+    ppi += `<line x1="${CX}" y1="${CY}" x2="${hx}" y2="${hy}" stroke="#dcfbe8" stroke-opacity=".82" stroke-width=".9"/>`;
+    ppi += `<line x1="${CX}" y1="${CY}" x2="${stx}" y2="${sty}" stroke="#92d2ae" stroke-opacity=".35" stroke-width=".7" stroke-dasharray="2.5 3.5"/>`;
+
+    // VRM (dashed amber ring) and EBL (dashed amber line).
+    ppi += `<circle cx="${CX}" cy="${CY}" r="27" fill="none" stroke="#ffad42" stroke-opacity=".68" stroke-width=".85" stroke-dasharray="4 3"/>`;
+    const [ex, ey] = pt(342, R);
+    ppi += `<line x1="${CX}" y1="${CY}" x2="${ex}" y2="${ey}" stroke="#ffad42" stroke-opacity=".62" stroke-width=".8" stroke-dasharray="6 3 1.5 3"/>`;
+
+    // Tracked AIS & ARPA targets (cyan normal vessels + 1 red CPA warning vessel).
+    const targets = [
+        { x: 315, y: 41, vx: -3, vy: 10.5, danger: false },
+        { x: 303, y: 108, vx: 4.5, vy: -11.5, danger: false },
+        { x: 311, y: 66, vx: -5, vy: 9.5, danger: true },
+    ];
+    for (const t of targets) {
+        const col = t.danger ? '#ff5a4f' : '#56dcff';
+        ppi += `<ellipse cx="${t.x}" cy="${t.y}" rx="2.3" ry="1.5" fill="#ffe448" opacity=".85"/>`;
+        if (t.danger) {
+            ppi += `<circle class="bWarn" cx="${t.x}" cy="${t.y}" r="4.4" fill="none" stroke="#ff5a4f" stroke-width="1"/>`;
+        }
+        ppi += `<circle cx="${t.x}" cy="${t.y}" r="2.9" fill="none" stroke="${col}" stroke-width="1.1"/>`;
+        ppi += `<line x1="${t.x}" y1="${t.y}" x2="${n1(t.x + t.vx)}" y2="${n1(t.y + t.vy)}" stroke="${col}" stroke-width="1" stroke-linecap="round"/>`;
+    }
+
+    // Own ship reticle & ground vector.
+    const [ox, oy] = pt(18, 12);
+    ppi += `<circle cx="${CX}" cy="${CY}" r="2.5" fill="none" stroke="#d8f8e4" stroke-width="1.1"/>`;
+    ppi += `<line x1="${CX}" y1="${CY}" x2="${ox}" y2="${oy}" stroke="#d8f8e4" stroke-width="1.1"/>`;
+
+    // Bearing bezel + ticks + cardinal numbers + corner telemetry boxes in `front`.
+    let front = `<g clip-path="url(#bPpi)">${ppi}</g>`;
+    front += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#54b27e" stroke-opacity=".88" stroke-width="1.1"/>`;
+    let ticks = '';
+    for (let b = 0; b < 360; b += 5) {
+        const is30 = b % 30 === 0, is10 = b % 10 === 0;
+        const len = is30 ? 4.4 : is10 ? 3 : 1.7;
+        const [x1, y1] = pt(b, R), [x2, y2] = pt(b, R + len);
+        const col = is30 ? '#92dfb2' : is10 ? '#54b27e' : '#36845c';
+        ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${is30 ? 1 : .65}" stroke-opacity="${is30 ? .95 : .7}"/>`;
+    }
+    front += ticks;
+    // Lubber mark at 018°.
+    const [l1x, l1y] = pt(18, R - 2.5), [l2x, l2y] = pt(18, R + 5.2);
+    front += `<line x1="${l1x}" y1="${l1y}" x2="${l2x}" y2="${l2y}" stroke="#dcfbe8" stroke-width="1.4"/>`;
+    // Cardinal bearing labels (spaced clear of the 30° ticks).
+    for (const [b, txt, extra] of [[0, '000', 10.5], [90, '090', 12.2], [180, '180', 10.8], [270, '270', 12.2]]) {
+        const [lx, ly] = pt(b, R + extra);
+        front += `<text class="mono" x="${lx}" y="${n1(ly + 1.8)}" font-size="5.2" font-weight="600" text-anchor="middle" fill="#92dfb2" fill-opacity=".92">${txt}</text>`;
+    }
+    // Compact radar corner readouts (top-right & bottom-right).
+    front += `<g class="mono">
+<rect x="357" y="7" width="37" height="19" rx="2.5" fill="#040910" fill-opacity=".78" stroke="#367856" stroke-opacity=".5" stroke-width=".7"/>
+<text x="390" y="14.5" font-size="5.3" font-weight="700" text-anchor="end" fill="#d6fae4">X-BAND</text>
+<text x="390" y="22.5" font-size="5.1" text-anchor="end" fill="#92dfb2">3.0 NM</text>
+<rect x="351" y="134" width="43" height="19" rx="2.5" fill="#040910" fill-opacity=".78" stroke="#367856" stroke-opacity=".5" stroke-width=".7"/>
+<text x="390" y="141.5" font-size="5.1" font-weight="700" text-anchor="end" fill="#d6fae4">HDG 018°</text>
+<text x="390" y="149.5" font-size="5.1" text-anchor="end" fill="#92dfb2">12.4 KN</text>
+</g>`;
+
+    return {
+        defs,
+        style: `
+.bSweep { transform-origin: ${CX}px ${CY}px; animation: bSpin 8s linear infinite; }
+@keyframes bSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.bWarn { transform-box: fill-box; transform-origin: center; animation: bPulse 2.4s ease-out infinite; }
+@keyframes bPulse { from { transform: scale(1); opacity: .95; } to { transform: scale(2.4); opacity: 0; } }`,
+        back,
+        front,
+    };
 }
 
-// weather-map-game: TODO art.
+// ===================================================================
+// weather-map-game: a synoptic surface pressure chart with isobars
+// round a red L and blue H, cold and warm fronts with real symbols,
+// geostrophic wind flow and a WMO station plot.
+// ===================================================================
 function weatherArt(c) {
-    return { back: `<rect x="200" width="200" height="${H}" fill="${c.accent}" fill-opacity=".12"/>` };
+    const WARM = '#ef4444', COLD = '#3b82f6', GOLD = '#f5b83d';
+
+    const defs = `
+<linearGradient id="wSea" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0a1626"/><stop offset=".55" stop-color="#0e2036"/><stop offset="1" stop-color="#132a45"/>
+</linearGradient>
+<radialGradient id="wLowGlow" gradientUnits="userSpaceOnUse" cx="290" cy="58" r="78">
+<stop offset="0" stop-color="#ef4444" stop-opacity=".16"/><stop offset=".6" stop-color="#ef4444" stop-opacity=".04"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wHiGlow" gradientUnits="userSpaceOnUse" cx="370" cy="126" r="68">
+<stop offset="0" stop-color="#3b82f6" stop-opacity=".18"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+</radialGradient>`;
+
+    // Helper: sample points along a polyline and place meteorological front symbols.
+    function frontSymbols(pts, type, side, spacing, size) {
+        const segs = [];
+        let total = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+            const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
+            const len = Math.hypot(dx, dy);
+            segs.push({ a: pts[i], b: pts[i + 1], len, tx: dx / len, ty: dy / len, start: total });
+            total += len;
+        }
+        const atDist = s => {
+            for (const g of segs) {
+                if (s <= g.start + g.len || g === segs[segs.length - 1]) {
+                    const t = Math.max(0, Math.min(1, (s - g.start) / g.len));
+                    return { x: g.a[0] + (g.b[0] - g.a[0]) * t, y: g.a[1] + (g.b[1] - g.a[1]) * t, tx: g.tx, ty: g.ty };
+                }
+            }
+        };
+        let out = '';
+        for (let s = spacing * 0.6; s < total - spacing * 0.35; s += spacing) {
+            const { x, y, tx, ty } = atDist(s);
+            // Normal in SVG coords (y down): side=-1 points left of travel (north for eastward warm front, east for southward cold front).
+            const nx = -ty * side, ny = tx * side;
+            const h = size * 0.5;
+            if (type === 'cold') {
+                const p1 = `${n1(x - tx * h)},${n1(y - ty * h)}`;
+                const p2 = `${n1(x + nx * size * 0.85)},${n1(y + ny * size * 0.85)}`;
+                const p3 = `${n1(x + tx * h)},${n1(y + ty * h)}`;
+                out += `<polygon points="${p1} ${p2} ${p3}" fill="${COLD}"/>`;
+            } else {
+                const ax = n1(x - tx * h), ay = n1(y - ty * h);
+                const bx = n1(x + tx * h), by = n1(y + ty * h);
+                const r = n1(h);
+                // In SVG y-down, sweep=1 from (x-tx*h,y-ty*h) to (x+tx*h,y+ty*h) bulges in the (ty, -tx) = side<0 normal direction.
+                const sweep = side < 0 ? 1 : 0;
+                out += `<path d="M${ax} ${ay} A${r} ${r} 0 0 ${sweep} ${bx} ${by} Z" fill="${WARM}"/>`;
+            }
+        }
+        return out;
+    }
+
+    let back = `<rect width="${W}" height="${H}" fill="url(#wSea)"/>`;
+    back += `<rect width="${W}" height="${H}" fill="url(#wLowGlow)"/><rect width="${W}" height="${H}" fill="url(#wHiGlow)"/>`;
+
+    // Faint curved Lambert-style graticule.
+    back += `<g fill="none" stroke="#2c4b6e" stroke-opacity=".35" stroke-width=".6">
+<path d="M130 28 Q270 46 405 22"/><path d="M130 82 Q270 100 405 76"/><path d="M130 136 Q270 154 405 130"/>
+<path d="M185 -5 Q196 80 178 165"/><path d="M258 -5 Q264 80 256 165"/><path d="M332 -5 Q334 80 338 165"/>
+</g>`;
+
+    // Subtle landmass silhouettes (North Atlantic / Europe / Anatolia feel, dark chart palette).
+    back += `<g fill="#192e46" fill-opacity=".68" stroke="#36597f" stroke-opacity=".55" stroke-width=".75">
+<path d="M148 162 L156 134 L178 122 L202 126 L216 108 L236 112 L248 92 L274 88 L292 74 L322 78 L342 92 L372 86 L402 96 L402 162 Z"/>
+<path d="M254 -4 L268 18 L286 24 L306 16 L332 22 L352 10 L376 14 L394 -4 Z"/>
+<path d="M214 54 L224 42 L236 48 L232 62 L218 64 Z"/>
+</g>`;
+
+    // Isobars: concentric rings around L (290, 58) with subtle kinks across the cold & warm fronts,
+    // and concentric ridge arcs around H (374, 128).
+    const iso = [
+        { d: 'M290 42 C304 42 315 48 317 57 C318 67 307 75 292 77 C279 79 271 74 268 65 C265 53 275 42 290 42 Z', ref: false },
+        { d: 'M290 27 C315 27 336 39 341 56 C344 68 331 82 312 91 C295 99 282 101 273 107 C264 98 250 86 249 67 C248 44 266 27 290 27 Z', ref: false },
+        { d: 'M292 10 C328 10 361 28 369 54 C374 71 354 92 329 107 C305 121 278 124 261 137 C246 123 226 103 226 71 C226 35 255 10 292 10 Z', ref: false },
+        { d: 'M200 162 C196 124 202 82 210 42 C218 14 234 -4 264 -6', ref: false },
+        { d: 'M294 162 C302 140 318 124 338 112 C356 101 378 92 404 88', ref: true },
+        { d: 'M324 162 C326 134 344 106 372 99 C386 96 396 98 404 102', ref: false },
+        { d: 'M348 162 C348 139 358 117 374 112 C386 109 396 113 404 120', ref: false },
+    ];
+    let isoSvg = '<g fill="none" stroke-linejoin="round">';
+    for (const l of iso) {
+        isoSvg += `<path d="${l.d}" stroke="${l.ref ? '#9cc0e6' : '#6f95bd'}" stroke-opacity="${l.ref ? .72 : .48}" stroke-width="${l.ref ? 1.5 : 1}"/>`;
+    }
+    isoSvg += '</g>';
+
+    // Animated geostrophic wind streamlines: counterclockwise around L, clockwise around H.
+    isoSvg += `<g fill="none" stroke-linecap="round">
+<path class="wFlowCCW" d="M290 34 C269 34 256 49 257 66 C258 84 275 94 294 90 C316 85 332 70 331 55 C329 41 311 34 290 34 Z" stroke="#7dd3fc" stroke-opacity=".58" stroke-width="1.1"/>
+<path class="wFlowCW" d="M352 152 C352 135 361 119 374 116 C385 114 393 118 398 126" stroke="#93c5fd" stroke-opacity=".5" stroke-width="1"/>
+</g>`;
+
+    // Isobar labels (spread cleanly apart with dark ocean halo).
+    const isoLabels = [
+        [270, 44, '996'],
+        [252, 24, '1004'],
+        [324, 132, '1012'],
+        [366, 102, '1016'],
+    ];
+    for (const [x, y, txt] of isoLabels) {
+        isoSvg += `<text x="${x}" y="${y}" font-size="6.4" font-weight="600" text-anchor="middle" fill="#a8c7e8" paint-order="stroke" stroke="#0c1b2e" stroke-width="2.4" stroke-linejoin="round">${txt}</text>`;
+    }
+    back += isoSvg;
+
+    // Fronts starting cleanly outside the L label + L/H pressure centres + WMO station plot in `front`.
+    const coldPts = [[287, 74], [280, 92], [270, 114], [258, 134], [246, 154]];
+    const warmPts = [[300, 56], [322, 54], [346, 58], [372, 66], [398, 76]];
+    const polyPath = pts => 'M' + pts.map(p => p.join(' ')).join(' L');
+
+    let front = '';
+    // Cold front (blue line + triangles pointing E-SE into the warm sector, side = -1).
+    front += `<path d="${polyPath(coldPts)}" fill="none" stroke="${COLD}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    front += frontSymbols(coldPts, 'cold', -1, 18, 7.2);
+    // Warm front (red line + semicircles pointing N-NE, side = -1).
+    front += `<path d="${polyPath(warmPts)}" fill="none" stroke="${WARM}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    front += frontSymbols(warmPts, 'warm', -1, 20, 7.6);
+
+    // Low pressure centre (L) with pulsing amber interactive halo (like weather-map-game).
+    front += `<circle class="wPulse" cx="290" cy="58" r="11" fill="${GOLD}" fill-opacity=".12" stroke="${GOLD}" stroke-opacity=".78" stroke-width="1" stroke-dasharray="2.6 2.4"/>`;
+    front += `<text x="290" y="63" font-size="16" font-weight="800" text-anchor="middle" fill="#ff5c6c" paint-order="stroke" stroke="#0a1626" stroke-width="3.2" stroke-linejoin="round">L</text>`;
+    front += `<text x="290" y="73" font-size="6.8" font-weight="700" text-anchor="middle" fill="#e2ecf7" paint-order="stroke" stroke="#0a1626" stroke-width="2.4">992</text>`;
+
+    // High pressure centre (H).
+    front += `<text x="374" y="132" font-size="16" font-weight="800" text-anchor="middle" fill="#60a5fa" paint-order="stroke" stroke="#0a1626" stroke-width="3.2" stroke-linejoin="round">H</text>`;
+    front += `<text x="374" y="142" font-size="6.8" font-weight="700" text-anchor="middle" fill="#e2ecf7" paint-order="stroke" stroke="#0a1626" stroke-width="2.4">1024</text>`;
+
+    // WMO Station Plot in the warm sector (319, 98): wind from 205° (SSW) at 25 kt,
+    // feathers pointing WNW (left of wind direction, toward Low pressure — NH convention).
+    const sx = 319, sy = 98, sr = 3.4;
+    const rad = 205 * Math.PI / 180;
+    const ux = Math.sin(rad), uy = -Math.cos(rad); // points SSW (where wind comes from)
+    const fx = -uy, fy = ux;                      // left of NNE wind flow -> WNW (toward Low)
+    const staff = 20;
+    const ex = sx + ux * (sr + staff), ey = sy + uy * (sr + staff);
+    let barb = `M${n1(sx + ux * sr)} ${n1(sy + uy * sr)} L${n1(ex)} ${n1(ey)}`;
+    // 2 full feathers (10 kt each) + 1 half feather (5 kt) = 25 kt.
+    for (const [pos, scale] of [[0, 1], [4.2, 1], [8.4, 0.55]]) {
+        const bx = ex - ux * pos, by = ey - uy * pos;
+        barb += ` M${n1(bx)} ${n1(by)} L${n1(bx + (fx * 7.5 + ux * 2) * scale)} ${n1(by + (fy * 7.5 + uy * 2) * scale)}`;
+    }
+    front += `<g>
+<path d="${barb}" fill="none" stroke="#eef5fc" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#0c1c30" stroke="#eef5fc" stroke-width="1.2"/>
+<path d="M${sx} ${sy - sr} A${sr} ${sr} 0 0 1 ${sx} ${sy + sr} Z" fill="#eef5fc"/>
+<text x="${sx - 6.5}" y="${sy - 4.5}" font-size="6.6" font-weight="700" text-anchor="end" fill="#fb7185" paint-order="stroke" stroke="#0a1626" stroke-width="2.2">18</text>
+<text x="${sx - 7.5}" y="${sy + 8.5}" font-size="6.6" font-weight="700" text-anchor="end" fill="#4ade80" paint-order="stroke" stroke="#0a1626" stroke-width="2.2">14</text>
+<text x="${sx + 6.5}" y="${sy - 4.5}" font-size="6.4" font-weight="700" fill="#e2ecf7" paint-order="stroke" stroke="#0a1626" stroke-width="2.2">084</text>
+</g>`;
+
+    return {
+        defs,
+        style: `
+.wFlowCCW { stroke-dasharray: 7 10; animation: wCCW 7s linear infinite; }
+@keyframes wCCW { to { stroke-dashoffset: -34; } }
+.wFlowCW { stroke-dasharray: 5 9; animation: wCW 9s linear infinite; }
+@keyframes wCW { to { stroke-dashoffset: -28; } }
+.wPulse { transform-box: fill-box; transform-origin: center; animation: wHalo 4s ease-in-out infinite; }
+@keyframes wHalo { 50% { transform: scale(1.16); opacity: .55; } }`,
+        back,
+        front,
+    };
 }
 
-// science-around-us: TODO art.
+// ===================================================================
+// science-around-us: warm editorial field-guide palette with a faint
+// concept-map network and four hands-on miniature lab vignettes —
+// physics (wave), chemistry (molecule), biology (cell) and Earth &
+// space (orbit) — over the site's four-field color band.
+// ===================================================================
 function scienceArt(c) {
-    return { back: `<rect x="200" width="200" height="${H}" fill="${c.accent}" fill-opacity=".12"/>` };
+    const PHY = '#86aeea', CHM = '#ec9a62', BIO = '#74c493', EAR = '#c99ad8', INK = '#ece6da', RULE = '#353128', PANEL = '#1c1a16';
+
+    const defs = `
+<radialGradient id="sGlow" gradientUnits="userSpaceOnUse" cx="315" cy="80" r="145">
+<stop offset="0" stop-color="#29251d"/><stop offset="1" stop-color="#151411"/>
+</radialGradient>
+<clipPath id="sWaveClip"><rect x="234" y="24" width="66" height="44" rx="3"/></clipPath>
+<radialGradient id="sSun" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#fff4cc"/><stop offset=".45" stop-color="#e0b056"/><stop offset="1" stop-color="#e0b056" stop-opacity="0"/>
+</radialGradient>`;
+
+    // Background: subtle concept-map graph (like graph.js & og.png) fading under the scrim.
+    const nodes = [
+        [168, 34, PHY, 4.5], [198, 66, PHY, 6], [176, 114, BIO, 5],
+        [218, 28, CHM, 4], [214, 134, EAR, 4.5], [244, 78, CHM, 3.5],
+        [308, 77, INK, 2.5],
+    ];
+    const edges = [[0, 1], [1, 2], [0, 3], [1, 5], [2, 4], [3, 5], [4, 5], [5, 6]];
+    let back = `<rect width="${W}" height="${H}" fill="url(#sGlow)"/>`;
+    back += '<g stroke="#453f34" stroke-opacity=".55" stroke-width=".9">';
+    for (const [a, b] of edges) {
+        back += `<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}"/>`;
+    }
+    back += '</g>';
+    for (const [x, y, col, r] of nodes) {
+        back += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity=".65"/>`;
+    }
+
+    // Four miniature lab tiles (2x2 grid at x=228..388, y=10..142 — clear of text column).
+    const tile = (x, y, col, label, body) => `
+<g>
+<rect x="${x}" y="${y}" width="76" height="62" rx="6" fill="${PANEL}" stroke="${RULE}" stroke-width=".9"/>
+<circle cx="${x + 7.5}" cy="${y + 8.5}" r="2.1" fill="${col}"/>
+<text x="${x + 12.5}" y="${y + 10.5}" font-size="5" font-weight="700" letter-spacing=".7" fill="${col}">${esc(label)}</text>
+${body}
+</g>`;
+
+    // 1. Physics — harmonic wave interference lab (tile x=228, y=10)
+    const wavePath = (amp, freq, phase, y0) => {
+        let d = '';
+        for (let i = 0; i <= 44; i++) {
+            const dx = i * 3;
+            const y = y0 + Math.sin(dx * freq + phase) * amp;
+            d += `${i ? 'L' : 'M'}${n1(230 + dx)} ${n1(y)}`;
+        }
+        return d;
+    };
+    const phyBody = `
+<line x1="234" y1="46" x2="298" y2="46" stroke="${RULE}" stroke-width=".7"/>
+<line x1="266" y1="24" x2="266" y2="66" stroke="${RULE}" stroke-width=".6" stroke-dasharray="2 2"/>
+<g clip-path="url(#sWaveClip)">
+<g class="sWaveSlow"><path d="${wavePath(10, .11, 0, 46)}" fill="none" stroke="${EAR}" stroke-opacity=".42" stroke-width="1"/></g>
+<g class="sWave">
+<path d="${wavePath(13, .16, 0.8, 46)}" fill="none" stroke="${PHY}" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="254.5" cy="33" r="2.1" fill="${INK}" stroke="${PHY}" stroke-width="1"/>
+<circle cx="293.8" cy="33" r="2.1" fill="${INK}" stroke="${PHY}" stroke-width="1"/>
+</g>
+</g>
+<text class="mono" x="299" y="67.5" font-size="4.6" text-anchor="end" fill="#8f887a">λ = 2.4 m</text>`;
+
+    // 2. Chemistry — molecular bonds & thermal particles (tile x=312, y=10)
+    const chmBody = `
+<g class="sFloat">
+<circle cx="350" cy="43" r="15" fill="none" stroke="${CHM}" stroke-opacity=".22" stroke-width=".8" stroke-dasharray="2.5 2.5"/>
+<line x1="350" y1="43" x2="335" y2="53" stroke="${INK}" stroke-opacity=".65" stroke-width="1.5"/>
+<line x1="350" y1="43" x2="365" y2="53" stroke="${INK}" stroke-opacity=".65" stroke-width="1.5"/>
+<circle cx="350" cy="43" r="7.5" fill="${CHM}" fill-opacity=".92"/>
+<circle cx="347.8" cy="40.6" r="2.1" fill="#ffd4b3" fill-opacity=".55"/>
+<circle cx="335" cy="53" r="4.5" fill="${INK}"/>
+<circle cx="365" cy="53" r="4.5" fill="${INK}"/>
+</g>
+<circle class="sDotA" cx="326" cy="31" r="2.2" fill="${PHY}" opacity=".85"/>
+<circle class="sDotB" cx="375" cy="33" r="1.9" fill="#f08466" opacity=".85"/>
+<circle cx="325" cy="61" r="1.5" fill="${CHM}" opacity=".55"/>
+<text class="mono" x="383" y="67.5" font-size="4.6" text-anchor="end" fill="#8f887a">H₂O · 300 K</text>`;
+
+    // 3. Biology — cross-section of a living cell (tile x=228, y=80)
+    const bioBody = `
+<g class="sCell">
+<path d="M242 113 C242 98 256 93 271 95 C286 97 296 105 294 118 C292 130 278 135 262 134 C248 133 242 125 242 113 Z" fill="${BIO}" fill-opacity=".14" stroke="${BIO}" stroke-width="1.4"/>
+<path d="M245 113 C245 101 257 96.5 270 98 C283 99.5 291 106 290 117 C288.5 127 277 131 263 130.5 C251 130 245 123 245 113 Z" fill="none" stroke="${BIO}" stroke-opacity=".42" stroke-width=".7"/>
+<ellipse cx="265" cy="113" rx="9" ry="7" fill="${EAR}" fill-opacity=".28" stroke="${EAR}" stroke-width="1"/>
+<circle cx="266.5" cy="112" r="2.8" fill="${EAR}" fill-opacity=".85"/>
+<ellipse cx="283" cy="116" rx="4.5" ry="2.2" transform="rotate(-24 283 116)" fill="${CHM}" fill-opacity=".45" stroke="${CHM}" stroke-width=".8"/>
+<ellipse cx="254" cy="123" rx="3.8" ry="1.9" transform="rotate(18 254 123)" fill="${CHM}" fill-opacity=".45" stroke="${CHM}" stroke-width=".8"/>
+<circle cx="280" cy="105" r="1.5" fill="${BIO}" opacity=".8"/>
+<circle cx="252" cy="105" r="1.3" fill="${PHY}" opacity=".8"/>
+</g>`;
+
+    // 4. Earth & Space — Keplerian orbit & star (tile x=312, y=80)
+    // Counter-rotation inside the elliptical scale keeps the orbiting planet perfectly round at every angle.
+    const earBody = `
+<circle cx="325" cy="100" r=".9" fill="${INK}" opacity=".55"/>
+<circle cx="378" cy="102" r=".8" fill="${INK}" opacity=".5"/>
+<circle cx="374" cy="133" r="1" fill="${INK}" opacity=".45"/>
+<circle cx="324" cy="131" r=".7" fill="${INK}" opacity=".4"/>
+<ellipse cx="350" cy="114" rx="26" ry="12" transform="rotate(-18 350 114)" fill="none" stroke="${EAR}" stroke-opacity=".62" stroke-width=".95" stroke-dasharray="2.5 2"/>
+<circle cx="346" cy="115" r="9" fill="url(#sSun)"/>
+<circle cx="346" cy="115" r="4.6" fill="#f5d482"/>
+<g transform="translate(350 114) rotate(-18) scale(1 .4615)">
+<g class="sOrbit">
+<g transform="translate(26 0)">
+<g class="sOrbitFix">
+<g transform="scale(1 2.167)">
+<circle r="3.4" fill="${PHY}" stroke="${INK}" stroke-width=".7"/>
+<circle cx="4.8" cy="-3.4" r="1.1" fill="${INK}"/>
+</g>
+</g>
+</g>
+</g>
+</g>`;
+
+    let front = '';
+    front += tile(228, 10, PHY, 'PHYSICS', phyBody);
+    front += tile(312, 10, CHM, 'CHEMISTRY', chmBody);
+    front += tile(228, 80, BIO, 'BIOLOGY', bioBody);
+    front += tile(312, 80, EAR, 'EARTH & SPACE', earBody);
+
+    // Signature four-field stripe at bottom-right (echoing science-around-us/og.png).
+    front += `<g>
+<rect x="228" y="148" width="40" height="2.4" rx="1.2" fill="${PHY}"/>
+<rect x="268" y="148" width="40" height="2.4" fill="${CHM}"/>
+<rect x="308" y="148" width="40" height="2.4" fill="${BIO}"/>
+<rect x="348" y="148" width="40" height="2.4" rx="1.2" fill="${EAR}"/>
+</g>`;
+
+    return {
+        defs,
+        style: `
+.sWave { animation: sSlide 5.5s linear infinite; }
+.sWaveSlow { animation: sSlide 8.5s linear infinite reverse; }
+@keyframes sSlide { from { transform: translateX(0); } to { transform: translateX(-39.27px); } }
+.sFloat { animation: sBob 5s ease-in-out infinite; }
+@keyframes sBob { 50% { transform: translateY(-2.4px); } }
+.sDotA { animation: sDriftA 4.2s ease-in-out infinite; }
+@keyframes sDriftA { 50% { transform: translate(4px, 3px); } }
+.sDotB { animation: sDriftB 4.8s ease-in-out infinite; }
+@keyframes sDriftB { 50% { transform: translate(-4px, 4px); } }
+.sCell { transform-box: fill-box; transform-origin: center; animation: sBreathe 6s ease-in-out infinite; }
+@keyframes sBreathe { 50% { transform: scale(1.045); } }
+.sOrbit { animation: sRot 9s linear infinite; }
+.sOrbitFix { animation: sRot 9s linear infinite reverse; }
+@keyframes sRot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`,
+        back,
+        front,
+    };
 }
 
-// fortnite-pirate-shop-autoclaim: TODO art.
+// ===================================================================
+// fortnite-pirate-shop-autoclaim: a slice of the live purple glass
+// auto-claim dashboard with its golden pirate emblem, claimed counter,
+// animated progress bar and original item tiles tagged FREE & ✓.
+// ===================================================================
 function pirateArt(c) {
-    return { back: `<rect x="200" width="200" height="${H}" fill="${c.accent}" fill-opacity=".12"/>` };
+    const GOLD = '#fbbf24', GREEN = '#34d399', CHECK = '#22c55e', MUTED = '#b4a7d6';
+
+    const defs = `
+<radialGradient id="pBokehA" gradientUnits="userSpaceOnUse" cx="280" cy="130" r="115">
+<stop offset="0" stop-color="#c2410c" stop-opacity=".42"/><stop offset="1" stop-color="#c2410c" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pBokehB" gradientUnits="userSpaceOnUse" cx="375" cy="34" r="95">
+<stop offset="0" stop-color="#7c3aed" stop-opacity=".46"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pBokehC" gradientUnits="userSpaceOnUse" cx="360" cy="145" r="80">
+<stop offset="0" stop-color="#f59e0b" stop-opacity=".32"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="pGlass" x1="0" y1="0" x2=".25" y2="1">
+<stop offset="0" stop-color="#2c1b69" stop-opacity=".96"/><stop offset="1" stop-color="#170d3b" stop-opacity=".97"/>
+</linearGradient>
+<linearGradient id="pIcon" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/>
+</linearGradient>
+<linearGradient id="pBar" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#f59e0b"/><stop offset=".6" stop-color="#fbbf24"/><stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<linearGradient id="pShine" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+</linearGradient>
+<filter id="pShadow" x="-15%" y="-15%" width="130%" height="140%">
+<feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#050212" flood-opacity=".6"/>
+</filter>
+<clipPath id="pTileClip"><rect x="290" y="106" width="28" height="29" rx="4.5"/></clipPath>`;
+
+    // Soft blurred warm/violet shop bokeh behind the glass modal.
+    let back = `
+<rect width="${W}" height="${H}" fill="url(#pBokehA)"/>
+<rect width="${W}" height="${H}" fill="url(#pBokehB)"/>
+<rect width="${W}" height="${H}" fill="url(#pBokehC)"/>`;
+
+    // Original geometric item tiles (no game logos or copied art).
+    const tiles = [
+        { c1: '#38bdf8', c2: '#1d4ed8', state: 'done', icon: '<path d="M14 6 L16.2 10.6 L21.2 11.2 L17.5 14.6 L18.5 19.5 L14 17.1 L9.5 19.5 L10.5 14.6 L6.8 11.2 L11.8 10.6 Z" fill="#fef08a"/>' },
+        { c1: '#f472b6', c2: '#9333ea', state: 'done', icon: '<circle cx="11.5" cy="17.5" r="2.8" fill="#ffffff"/><path d="M14.3 17.5 V8.5 L20 7.2 V14.8" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="15.2" r="2.4" fill="#ffffff"/>' },
+        { c1: '#fb923c', c2: '#be123c', state: 'done', icon: '<path d="M14 5.8 L20.5 12.2 L14 19.8 L7.5 12.2 Z" fill="#fde68a"/><path d="M14 5.8 L16.8 12.2 L14 19.8 L11.2 12.2 Z" fill="#ffffff" fill-opacity=".45"/>' },
+        { c1: '#34d399', c2: '#0f766e', state: 'done', icon: '<path d="M8.2 17.2 L9.5 9.2 L14 12.4 L18.5 9.2 L19.8 17.2 Z" fill="#fef08a"/><circle cx="9.5" cy="8.2" r="1.2" fill="#ffffff"/><circle cx="14" cy="7.2" r="1.3" fill="#ffffff"/><circle cx="18.5" cy="8.2" r="1.2" fill="#ffffff"/>' },
+        { c1: '#a78bfa', c2: '#4338ca', state: 'done', icon: '<path d="M15.2 5.8 L9.2 13.8 H13.8 L12.6 20.2 L19 12 H14.4 Z" fill="#fde047"/>' },
+        { c1: '#fbbf24', c2: '#b45309', state: 'active', icon: '<path d="M14 6.2 L19.6 8.8 V13.6 C19.6 17.2 17 19.5 14 20.6 C11 19.5 8.4 17.2 8.4 13.6 V8.8 Z" fill="#fffbeb" fill-opacity=".92"/><path d="M14 8.5 V18.2 M10.6 12.4 H17.4" stroke="#b45309" stroke-width="1.3" stroke-linecap="round"/>' },
+        { c1: '#22d3ee', c2: '#0369a1', state: 'free', icon: '<circle cx="14" cy="13" r="6" fill="none" stroke="#e0f2fe" stroke-width="1.4"/><polygon points="14,7.8 15.8,13 14,18.2 12.2,13" fill="#fef08a"/><circle cx="14" cy="13" r="1.4" fill="#0369a1"/>' },
+        { c1: '#f87171', c2: '#7e22ce', state: 'free', icon: '<path d="M14 6.2 L15.8 11.2 L20.8 13 L15.8 14.8 L14 19.8 L12.2 14.8 L7.2 13 L12.2 11.2 Z" fill="#ffffff" fill-opacity=".92"/>' },
+    ];
+
+    let tileDefs = '';
+    let tileSvg = '';
+    tiles.forEach((t, i) => {
+        const col = i % 4, row = Math.floor(i / 4);
+        const x = n1(257 + col * 33), y = 72 + row * 34;
+        tileDefs += `<linearGradient id="pt${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient>`;
+        const border = t.state === 'active' ? `stroke="${GOLD}" stroke-width="1.35"` : t.state === 'done' ? `stroke="${GREEN}" stroke-opacity=".5" stroke-width=".75"` : `stroke="#ffffff" stroke-opacity=".22" stroke-width=".7"`;
+        tileSvg += `<g transform="translate(${x} ${y})">`;
+        tileSvg += `<rect width="28" height="29" rx="4.5" fill="url(#pt${i})" ${border}/>`;
+        tileSvg += `<g opacity="${t.state === 'done' ? '.86' : '1'}">${t.icon}</g>`;
+        tileSvg += `<path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/>`;
+        tileSvg += `<text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="${t.state === 'done' ? GREEN : GOLD}">${t.state === 'done' ? 'CLAIMED' : 'FREE'}</text>`;
+        if (t.state === 'done') {
+            tileSvg += `<circle cx="24" cy="4.2" r="3.8" fill="${CHECK}" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>`;
+        } else if (t.state === 'active') {
+            tileSvg += `<g class="pPop"><circle cx="24" cy="4.2" r="3.8" fill="${GOLD}" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#170d3b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+        }
+        tileSvg += '</g>';
+    });
+
+    // Live glass dashboard panel (cleanly framed inside x=250..392, clear of text column).
+    let front = `<g filter="url(#pShadow)">
+<rect x="250" y="9" width="142" height="142" rx="9" fill="url(#pGlass)" stroke="#8f78e8" stroke-opacity=".48" stroke-width="1"/>
+</g>
+<g>
+<!-- Golden pirate emblem -->
+<rect x="257" y="16" width="14" height="14" rx="3.4" fill="url(#pIcon)"/>
+<g fill="#190f3d">
+<circle cx="264" cy="21.5" r="3.1"/>
+<rect x="262.4" y="23.8" width="3.2" height="1.8" rx=".5"/>
+<circle cx="262.8" cy="21.3" r=".85" fill="#fbbf24"/><circle cx="265.2" cy="21.3" r=".85" fill="#fbbf24"/>
+<path d="M260.2 26.8 L267.8 24.4 M260.2 24.4 L267.8 26.8" stroke="#190f3d" stroke-width="1.15" stroke-linecap="round"/>
+</g>
+<!-- Header title + live dot -->
+<text x="275.5" y="22.8" font-size="6.1" font-weight="800" letter-spacing=".35" fill="#ffffff">PIRATE SHOP</text>
+<circle class="pLive" cx="277.5" cy="28" r="1.7" fill="${GREEN}"/>
+<text x="281.5" y="29.6" font-size="4.6" fill="${MUTED}">Claiming free items…</text>
+<rect x="366" y="17.5" width="18" height="10.5" rx="3" fill="#46318f" stroke="#7c63cf" stroke-opacity=".55" stroke-width=".6"/>
+<text x="375" y="24.4" font-size="4.8" font-weight="700" text-anchor="middle" fill="#ffffff">Stop</text>
+
+<!-- Big counter + animated progress bar + status pills -->
+<text x="257" y="52" font-size="14.5" font-weight="800" fill="#ffffff">24</text>
+<text x="275.5" y="52" font-size="7.2" font-weight="600" fill="${MUTED}">/ 29</text>
+<text x="257" y="59.8" font-size="4" font-weight="700" letter-spacing=".45" fill="${MUTED}">ITEMS CLAIMED</text>
+
+<rect x="303" y="42" width="81" height="5.2" rx="2.6" fill="#32206b"/>
+<rect class="pFill" x="303" y="42" width="67" height="5.2" rx="2.6" fill="url(#pBar)"/>
+<rect x="303" y="52" width="43" height="10.5" rx="5.2" fill="#2a1b5e" stroke="#644cb5" stroke-opacity=".45" stroke-width=".6"/>
+<circle cx="308.5" cy="57.2" r="1.6" fill="${GREEN}"/>
+<text x="312.5" y="59" font-size="4.4" font-weight="600" fill="#e9e4f8">Owned 347</text>
+<rect x="349" y="52" width="35" height="10.5" rx="5.2" fill="#2a1b5e" stroke="#644cb5" stroke-opacity=".45" stroke-width=".6"/>
+<circle cx="354.5" cy="57.2" r="1.6" fill="${GOLD}"/>
+<text x="358.5" y="59" font-size="4.4" font-weight="600" fill="#e9e4f8">Left 5</text>
+
+<!-- Item tiles -->
+${tileSvg}
+<g clip-path="url(#pTileClip)">
+<rect class="pSweep" x="279" y="106" width="12" height="29" fill="url(#pShine)"/>
+</g>
+<text x="257" y="145.5" font-size="4.3" fill="#8f82b8">Main shop: 384 scanned · auto-claiming free items</text>
+</g>`;
+
+    return {
+        defs: defs + tileDefs,
+        style: `
+.pLive { animation: pBlink 2.2s ease-in-out infinite; }
+@keyframes pBlink { 50% { opacity: .28; } }
+.pFill { transform-box: fill-box; transform-origin: left center; animation: pProg 5.5s ease-in-out infinite; }
+@keyframes pProg { 0% { transform: scaleX(.84); } 55% { transform: scaleX(1); } 85% { transform: scaleX(1); } 100% { transform: scaleX(.84); } }
+.pSweep { animation: pShine 3.6s ease-in-out infinite; }
+@keyframes pShine { 0% { transform: translateX(0); opacity: 0; } 18% { opacity: 1; } 55% { transform: translateX(46px); opacity: 0; } 100% { transform: translateX(46px); opacity: 0; } }
+.pPop { transform-box: fill-box; transform-origin: center; animation: pCheck 3.6s ease-in-out infinite; }
+@keyframes pCheck { 0%, 28% { transform: scale(.65); opacity: .35; } 48%, 85% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(.65); opacity: .35; } }`,
+        back,
+        front,
+    };
 }
 
 // ===================================================================
@@ -657,21 +1260,23 @@ const CARDS = [
         repo: 'weather-map-game', file: 'weather-map-game', art: weatherArt,
         kicker: 'PILOT · MARINER · CURIOUS', title: 'Weather Map Game',
         desc: ['Learn to read surface pressure', 'charts by playing. Turkish and English.'],
-        lang: 'TypeScript', base: '#071426', accent: '#f87171',
+        lang: 'TypeScript', base: '#0a1626', accent: '#f87171',
         alt: 'Weather Map Game: a surface pressure chart with isobars round a low and a high, a cold and a warm front, and station plots.',
     },
     {
         repo: 'science-around-us', file: 'science-around-us', art: scienceArt,
-        kicker: 'AN INTERACTIVE FIELD GUIDE', title: 'Science Around Us',
+        kicker: 'AN INTERACTIVE FIELD GUIDE', title: 'Science Around Us', kickerColor: '#74c493',
         desc: ['The science of everyday things,', 'every idea with a hands-on lab.'],
-        lang: 'JavaScript', base: '#0b1120', accent: '#34d399',
+        descColor: '#d4cec2', stats: { text: '#a39c8e', icon: '#a39c8e' },
+        lang: 'JavaScript', base: '#151411', accent: '#74c493',
         alt: 'Science Around Us: an interactive field guide to physics, chemistry, biology and Earth science, shown as small lab simulations.',
     },
     {
         repo: 'fortnite-pirate-shop-autoclaim', file: 'pirate-shop-autoclaim', art: pirateArt,
-        kicker: 'TAMPERMONKEY USERSCRIPT', title: 'Pirate Shop Auto-Claim',
+        kicker: 'TAMPERMONKEY USERSCRIPT', title: 'Pirate Shop Auto-Claim', kickerColor: '#fbbf24',
         desc: ['Claims every free Item Shop item', 'while Pirate Shop Access is active.'],
-        lang: 'JavaScript', base: '#120c06', accent: '#f59e0b',
+        descColor: '#d0c8e2', stats: { text: '#a69cc2', icon: '#fbbf24' },
+        lang: 'JavaScript', base: '#120b24', accent: '#f59e0b',
         alt: 'Pirate Shop Auto-Claim: a treasure chest of item tiles marked FREE and its live dashboard counting claimed items.',
     },
     {

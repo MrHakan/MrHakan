@@ -5,25 +5,97 @@
 <style>
 text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
 .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
-
+.pLive { animation: pBlink 2.2s ease-in-out infinite; }
+@keyframes pBlink { 50% { opacity: .28; } }
+.pFill { transform-box: fill-box; transform-origin: left center; animation: pProg 5.5s ease-in-out infinite; }
+@keyframes pProg { 0% { transform: scaleX(.84); } 55% { transform: scaleX(1); } 85% { transform: scaleX(1); } 100% { transform: scaleX(.84); } }
+.pSweep { animation: pShine 3.6s ease-in-out infinite; }
+@keyframes pShine { 0% { transform: translateX(0); opacity: 0; } 18% { opacity: 1; } 55% { transform: translateX(46px); opacity: 0; } 100% { transform: translateX(46px); opacity: 0; } }
+.pPop { transform-box: fill-box; transform-origin: center; animation: pCheck 3.6s ease-in-out infinite; }
+@keyframes pCheck { 0%, 28% { transform: scale(.65); opacity: .35; } 48%, 85% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(.65); opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 <defs>
 <clipPath id="card"><rect width="400" height="160" rx="10"/></clipPath>
 <linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#120c06" stop-opacity=".96"/>
-<stop offset=".44" stop-color="#120c06" stop-opacity=".88"/>
-<stop offset=".62" stop-color="#120c06" stop-opacity=".38"/>
-<stop offset=".78" stop-color="#120c06" stop-opacity="0"/>
+<stop offset="0" stop-color="#120b24" stop-opacity=".96"/>
+<stop offset=".44" stop-color="#120b24" stop-opacity=".88"/>
+<stop offset=".62" stop-color="#120b24" stop-opacity=".38"/>
+<stop offset=".78" stop-color="#120b24" stop-opacity="0"/>
 </linearGradient>
-
+<radialGradient id="pBokehA" gradientUnits="userSpaceOnUse" cx="280" cy="130" r="115">
+<stop offset="0" stop-color="#c2410c" stop-opacity=".42"/><stop offset="1" stop-color="#c2410c" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pBokehB" gradientUnits="userSpaceOnUse" cx="375" cy="34" r="95">
+<stop offset="0" stop-color="#7c3aed" stop-opacity=".46"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pBokehC" gradientUnits="userSpaceOnUse" cx="360" cy="145" r="80">
+<stop offset="0" stop-color="#f59e0b" stop-opacity=".32"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="pGlass" x1="0" y1="0" x2=".25" y2="1">
+<stop offset="0" stop-color="#2c1b69" stop-opacity=".96"/><stop offset="1" stop-color="#170d3b" stop-opacity=".97"/>
+</linearGradient>
+<linearGradient id="pIcon" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/>
+</linearGradient>
+<linearGradient id="pBar" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#f59e0b"/><stop offset=".6" stop-color="#fbbf24"/><stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<linearGradient id="pShine" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+</linearGradient>
+<filter id="pShadow" x="-15%" y="-15%" width="130%" height="140%">
+<feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#050212" flood-opacity=".6"/>
+</filter>
+<clipPath id="pTileClip"><rect x="290" y="106" width="28" height="29" rx="4.5"/></clipPath><linearGradient id="pt0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient><linearGradient id="pt1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#9333ea"/></linearGradient><linearGradient id="pt2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#be123c"/></linearGradient><linearGradient id="pt3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0f766e"/></linearGradient><linearGradient id="pt4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#4338ca"/></linearGradient><linearGradient id="pt5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient><linearGradient id="pt6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0369a1"/></linearGradient><linearGradient id="pt7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#7e22ce"/></linearGradient>
 </defs>
 <g clip-path="url(#card)">
-<rect width="400" height="160" fill="#120c06"/>
-<rect x="200" width="200" height="160" fill="#f59e0b" fill-opacity=".12"/>
+<rect width="400" height="160" fill="#120b24"/>
+<rect width="400" height="160" fill="url(#pBokehA)"/>
+<rect width="400" height="160" fill="url(#pBokehB)"/>
+<rect width="400" height="160" fill="url(#pBokehC)"/>
 <rect width="400" height="160" fill="url(#scrim)"/>
+<g filter="url(#pShadow)">
+<rect x="250" y="9" width="142" height="142" rx="9" fill="url(#pGlass)" stroke="#8f78e8" stroke-opacity=".48" stroke-width="1"/>
+</g>
+<g>
+<!-- Golden pirate emblem -->
+<rect x="257" y="16" width="14" height="14" rx="3.4" fill="url(#pIcon)"/>
+<g fill="#190f3d">
+<circle cx="264" cy="21.5" r="3.1"/>
+<rect x="262.4" y="23.8" width="3.2" height="1.8" rx=".5"/>
+<circle cx="262.8" cy="21.3" r=".85" fill="#fbbf24"/><circle cx="265.2" cy="21.3" r=".85" fill="#fbbf24"/>
+<path d="M260.2 26.8 L267.8 24.4 M260.2 24.4 L267.8 26.8" stroke="#190f3d" stroke-width="1.15" stroke-linecap="round"/>
+</g>
+<!-- Header title + live dot -->
+<text x="275.5" y="22.8" font-size="6.1" font-weight="800" letter-spacing=".35" fill="#ffffff">PIRATE SHOP</text>
+<circle class="pLive" cx="277.5" cy="28" r="1.7" fill="#34d399"/>
+<text x="281.5" y="29.6" font-size="4.6" fill="#b4a7d6">Claiming free items…</text>
+<rect x="366" y="17.5" width="18" height="10.5" rx="3" fill="#46318f" stroke="#7c63cf" stroke-opacity=".55" stroke-width=".6"/>
+<text x="375" y="24.4" font-size="4.8" font-weight="700" text-anchor="middle" fill="#ffffff">Stop</text>
 
+<!-- Big counter + animated progress bar + status pills -->
+<text x="257" y="52" font-size="14.5" font-weight="800" fill="#ffffff">24</text>
+<text x="275.5" y="52" font-size="7.2" font-weight="600" fill="#b4a7d6">/ 29</text>
+<text x="257" y="59.8" font-size="4" font-weight="700" letter-spacing=".45" fill="#b4a7d6">ITEMS CLAIMED</text>
+
+<rect x="303" y="42" width="81" height="5.2" rx="2.6" fill="#32206b"/>
+<rect class="pFill" x="303" y="42" width="67" height="5.2" rx="2.6" fill="url(#pBar)"/>
+<rect x="303" y="52" width="43" height="10.5" rx="5.2" fill="#2a1b5e" stroke="#644cb5" stroke-opacity=".45" stroke-width=".6"/>
+<circle cx="308.5" cy="57.2" r="1.6" fill="#34d399"/>
+<text x="312.5" y="59" font-size="4.4" font-weight="600" fill="#e9e4f8">Owned 347</text>
+<rect x="349" y="52" width="35" height="10.5" rx="5.2" fill="#2a1b5e" stroke="#644cb5" stroke-opacity=".45" stroke-width=".6"/>
+<circle cx="354.5" cy="57.2" r="1.6" fill="#fbbf24"/>
+<text x="358.5" y="59" font-size="4.4" font-weight="600" fill="#e9e4f8">Left 5</text>
+
+<!-- Item tiles -->
+<g transform="translate(257 72)"><rect width="28" height="29" rx="4.5" fill="url(#pt0)" stroke="#34d399" stroke-opacity=".5" stroke-width=".75"/><g opacity=".86"><path d="M14 6 L16.2 10.6 L21.2 11.2 L17.5 14.6 L18.5 19.5 L14 17.1 L9.5 19.5 L10.5 14.6 L6.8 11.2 L11.8 10.6 Z" fill="#fef08a"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#34d399">CLAIMED</text><circle cx="24" cy="4.2" r="3.8" fill="#22c55e" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(290 72)"><rect width="28" height="29" rx="4.5" fill="url(#pt1)" stroke="#34d399" stroke-opacity=".5" stroke-width=".75"/><g opacity=".86"><circle cx="11.5" cy="17.5" r="2.8" fill="#ffffff"/><path d="M14.3 17.5 V8.5 L20 7.2 V14.8" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="15.2" r="2.4" fill="#ffffff"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#34d399">CLAIMED</text><circle cx="24" cy="4.2" r="3.8" fill="#22c55e" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(323 72)"><rect width="28" height="29" rx="4.5" fill="url(#pt2)" stroke="#34d399" stroke-opacity=".5" stroke-width=".75"/><g opacity=".86"><path d="M14 5.8 L20.5 12.2 L14 19.8 L7.5 12.2 Z" fill="#fde68a"/><path d="M14 5.8 L16.8 12.2 L14 19.8 L11.2 12.2 Z" fill="#ffffff" fill-opacity=".45"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#34d399">CLAIMED</text><circle cx="24" cy="4.2" r="3.8" fill="#22c55e" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(356 72)"><rect width="28" height="29" rx="4.5" fill="url(#pt3)" stroke="#34d399" stroke-opacity=".5" stroke-width=".75"/><g opacity=".86"><path d="M8.2 17.2 L9.5 9.2 L14 12.4 L18.5 9.2 L19.8 17.2 Z" fill="#fef08a"/><circle cx="9.5" cy="8.2" r="1.2" fill="#ffffff"/><circle cx="14" cy="7.2" r="1.3" fill="#ffffff"/><circle cx="18.5" cy="8.2" r="1.2" fill="#ffffff"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#34d399">CLAIMED</text><circle cx="24" cy="4.2" r="3.8" fill="#22c55e" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(257 106)"><rect width="28" height="29" rx="4.5" fill="url(#pt4)" stroke="#34d399" stroke-opacity=".5" stroke-width=".75"/><g opacity=".86"><path d="M15.2 5.8 L9.2 13.8 H13.8 L12.6 20.2 L19 12 H14.4 Z" fill="#fde047"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#34d399">CLAIMED</text><circle cx="24" cy="4.2" r="3.8" fill="#22c55e" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(290 106)"><rect width="28" height="29" rx="4.5" fill="url(#pt5)" stroke="#fbbf24" stroke-width="1.35"/><g opacity="1"><path d="M14 6.2 L19.6 8.8 V13.6 C19.6 17.2 17 19.5 14 20.6 C11 19.5 8.4 17.2 8.4 13.6 V8.8 Z" fill="#fffbeb" fill-opacity=".92"/><path d="M14 8.5 V18.2 M10.6 12.4 H17.4" stroke="#b45309" stroke-width="1.3" stroke-linecap="round"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#fbbf24">FREE</text><g class="pPop"><circle cx="24" cy="4.2" r="3.8" fill="#fbbf24" stroke="#170d3b" stroke-width="1"/><path d="M22.3 4.3 L23.5 5.5 L25.8 3" fill="none" stroke="#170d3b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(323 106)"><rect width="28" height="29" rx="4.5" fill="url(#pt6)" stroke="#ffffff" stroke-opacity=".22" stroke-width=".7"/><g opacity="1"><circle cx="14" cy="13" r="6" fill="none" stroke="#e0f2fe" stroke-width="1.4"/><polygon points="14,7.8 15.8,13 14,18.2 12.2,13" fill="#fef08a"/><circle cx="14" cy="13" r="1.4" fill="#0369a1"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#fbbf24">FREE</text></g><g transform="translate(356 106)"><rect width="28" height="29" rx="4.5" fill="url(#pt7)" stroke="#ffffff" stroke-opacity=".22" stroke-width=".7"/><g opacity="1"><path d="M14 6.2 L15.8 11.2 L20.8 13 L15.8 14.8 L14 19.8 L12.2 14.8 L7.2 13 L12.2 11.2 Z" fill="#ffffff" fill-opacity=".92"/></g><path d="M0 22 H28 V24.5 A4.5 4.5 0 0 1 23.5 29 H4.5 A4.5 4.5 0 0 1 0 24.5 Z" fill="#0c0720" fill-opacity=".76"/><text x="14" y="27.2" font-size="4.4" font-weight="800" letter-spacing=".45" text-anchor="middle" fill="#fbbf24">FREE</text></g>
+<g clip-path="url(#pTileClip)">
+<rect class="pSweep" x="279" y="106" width="12" height="29" fill="url(#pShine)"/>
+</g>
+<text x="257" y="145.5" font-size="4.3" fill="#8f82b8">Main shop: 384 scanned · auto-claiming free items</text>
+</g>
 </g>
 <rect x=".5" y=".5" width="399" height="159" rx="9.5" fill="none" stroke="#f59e0b" stroke-opacity=".45"/>
-<text x="20" y="30" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#f59e0b">TAMPERMONKEY USERSCRIPT</text><text x="20" y="53" font-size="19" font-weight="700" fill="#ffffff">Pirate Shop Auto-Claim</text><text x="20" y="77" font-size="12" fill="#c9d1d9">Claims every free Item Shop item</text><text x="20" y="94" font-size="12" fill="#c9d1d9">while Pirate Shop Access is active.</text><g font-size="11.5" fill="#9aa7b8"><circle cx="25" cy="137" r="5" fill="#f1e05a" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"/><text x="35" y="141">JavaScript</text><path transform="translate(113 130.5) scale(.75)" fill="#9aa7b8" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/><text x="129" y="141">1</text><path transform="translate(148.8 130.5) scale(.75)" fill="#9aa7b8" d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/><text x="164.8" y="141">0</text></g>
+<text x="20" y="30" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#fbbf24">TAMPERMONKEY USERSCRIPT</text><text x="20" y="53" font-size="19" font-weight="700" fill="#ffffff">Pirate Shop Auto-Claim</text><text x="20" y="77" font-size="12" fill="#d0c8e2">Claims every free Item Shop item</text><text x="20" y="94" font-size="12" fill="#d0c8e2">while Pirate Shop Access is active.</text><g font-size="11.5" fill="#a69cc2"><circle cx="25" cy="137" r="5" fill="#f1e05a" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"/><text x="35" y="141">JavaScript</text><path transform="translate(113 130.5) scale(.75)" fill="#fbbf24" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/><text x="129" y="141">1</text><path transform="translate(148.8 130.5) scale(.75)" fill="#fbbf24" d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/><text x="164.8" y="141">0</text></g>
 </svg>
