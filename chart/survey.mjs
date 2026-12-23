@@ -5,7 +5,7 @@
 //
 // chart/draw.mjs works from that file alone, so the chart can be redrawn
 // offline and the same survey always gives the same chart.
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const user = process.argv[2] || 'MrHakan';
 const token = process.env.GITHUB_TOKEN;
@@ -69,15 +69,33 @@ for (let after = null, more = true; more;) {
     after = u.repositories.pageInfo.endCursor;
 }
 
+// Today is not over, so the survey stops at yesterday.
+const today = new Date().toISOString().slice(0, 10);
 const days = head.contributionsCollection.contributionCalendar.weeks
     .flatMap(w => w.contributionDays)
+    .filter(d => d.date < today)
     .map(d => [d.date, d.contributionCount]);
+if (days.length < 364) throw new Error(`only ${days.length} days came back, the chart needs 364`);
+const surveyed = days.at(-1)[0];
+
+// Charts carry the week of every correction made to them. This one goes by ISO
+// week, and keeps the last year of them.
+function isoWeek(date) {
+    const thursday = new Date(Date.parse(date) + (3 - (new Date(date).getUTCDay() + 6) % 7) * 86400000);
+    const year = thursday.getUTCFullYear();
+    return [year, 1 + Math.floor((thursday - Date.UTC(year, 0, 1)) / 604800000)];
+}
+const file = new URL('survey.json', import.meta.url);
+const corrections = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).corrections || [] : [];
+const week = isoWeek(today);
+if (String(corrections.at(-1)) !== String(week)) corrections.push(week);
 
 // One line per day and per repository, so a weekly correction reads as a diff.
 const lines = list => list.map(x => '    ' + JSON.stringify(x)).join(',\n');
-writeFileSync(new URL('survey.json', import.meta.url), `{
+writeFileSync(file, `{
   "user": ${JSON.stringify(user)},
-  "surveyed": "${days.at(-1)[0]}",
+  "surveyed": "${surveyed}",
+  "corrections": ${JSON.stringify(corrections.slice(-52))},
   "days": [
 ${lines(days)}
   ],
@@ -86,4 +104,4 @@ ${lines(repos)}
   ]
 }
 `);
-console.log(`surveyed ${days.length} days and ${repos.length} repositories of ${user}, up to ${days.at(-1)[0]}`);
+console.log(`surveyed ${days.length} days and ${repos.length} repositories of ${user}, up to ${surveyed}`);

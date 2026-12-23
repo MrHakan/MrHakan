@@ -1,29 +1,56 @@
 name: Chart
 
+# Surveys the account and corrects the chart on the profile, once a week like
+# the Notices to Mariners. See chart/README.md.
 on:
-  push:
-    paths:
-      - chart/**
-      - .github/workflows/chart.yml
+  schedule:
+    - cron: "43 4 * * 4" # Thursdays
   workflow_dispatch:
+  push:
+    branches: [main, claude/gracious-tesla-e4uvva]
+    paths:
+      - chart/*.mjs
+      - chart/lights.json
+      - chart/type/faces.json
+      - .github/workflows/chart.yml
 
 permissions:
   contents: write
 
+concurrency:
+  group: chart-${{ github.ref }}
+
 jobs:
-  survey:
+  correct:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node chart/survey.mjs
+
+      - name: Survey
+        run: node chart/survey.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: |
+
+      - name: Draw
+        run: node chart/draw.mjs
+
+      - name: Check
+        run: node --test chart/chart.test.mjs
+
+      - name: Commit the correction
+        run: |
+          git add chart README.md
+          if git diff --cached --quiet; then
+            echo "Nothing to correct."
+            exit 0
+          fi
+          week=$(node -p "const [y, w] = JSON.parse(require('fs').readFileSync('chart/survey.json')).corrections.at(-1); w + '/' + y")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add chart
-          git diff --cached --quiet || { git commit -m "Take the first survey" && git push; }
+          git commit -m "Correct the chart to NM $week"
+          git push
