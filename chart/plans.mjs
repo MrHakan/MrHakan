@@ -259,7 +259,7 @@ const ART = {
         }
         const esp = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="1.3"/>`;
         return {
-            ground: blocks + stroke(coast, C.coast, 1.3, ' stroke-linecap="square"'),
+            ground: `<rect width="${W}" height="${H}" fill="${C.tints[1]}"/>` + blocks + stroke(coast, C.coast, 1.3, ' stroke-linecap="square"'),
             svg: fill('M308 82h8v8h-8zM306 91h12v10h-12zM308 101h8v9h-8z', C.ink) + esp(302, 78, 20, 36, C.note) + text('player', 312, 73, { size: 9, halo: true })
                 + fill('M334 100h12v10h-12z', C.soft) + stroke('M334 104h12M340 103v3', C.land, 1.2) + esp(330, 96, 20, 18, C.yellow) + text('chest', 354, 108, { size: 9, anchor: 0, halo: true })
                 + ['StorageESP', 'Freecam', 'Speed'].map((t, i) => text(t, 387, 153 + (i - 2) * 11, { size: 9, color: C.note, anchor: 1, halo: true })).join(''),
@@ -356,6 +356,112 @@ const ART = {
         return {
             svg: pen(222, 30, 3, 2, 2, 0) + pen(314, 24, 3, 1, 1, 3) + `<rect x="314" y="82" width="68" height="56" rx="3" fill="none" stroke="${C.note}" stroke-width="1.2" stroke-dasharray="4 3"/>`
                 + stroke('M296 124Q306 112 316 111m-6-4l7 4l-5 5', C.note, 1.4) + pen(238, 112, 2, 1, 1, 2),
+        };
+    },
+
+    // A hull over a rising bottom: draught, squat, and what is left under her.
+    'ukc-planner'({ C, stroke, fill, text }) {
+        const sea = 58, keel = 108, bed = [[190, 146], [216, 143], [246, 147], [272, 138], [300, 134], [326, 139], [352, 131], [380, 136], [410, 128]];
+        const hull = (d, more) => `<path d="M216 ${34 + d}H348L372 ${30 + d}Q370 ${72 + d} 356 ${86 + d}Q368 ${88 + d} 368 ${95 + d}Q366 ${keel + d} 350 ${keel + d}H232Q222 ${106 + d} 220 ${92 + d}z"${more}/>`;
+        const span = (x, a, b, c) => stroke(`M${x} ${a}V${b}M${x - 3} ${a + 5}l3-5l3 5M${x - 3} ${b - 5}l3 5l3-5`, c, 1.4);
+        return {
+            svg: `<rect x="196" y="${sea}" width="204" height="110" fill="${C.tints[1]}"/>` + hull(6, ` fill="none" stroke="${C.soft}" stroke-width=".9" stroke-dasharray="4 3"`) + hull(0, ` fill="${C.plate}" stroke="${C.ink}" stroke-width="1.5"`)
+                + stroke(`M222 34V16H246V34M228 16V10M226 22H242M262 34v-6h20v6M290 34v-6h20v6M318 34v-6h20v6`, C.ink, 1.2) + stroke(`M196 ${sea}H400`, C.safety, 1.3)
+                + fill(curve(bed) + 'V180H190z', C.land) + stroke(curve(bed), C.coast, 1.2)
+                + span(260, sea, keel, C.safety) + span(300, keel, 134, C.note)
+                + text('draught', 266, 87, { size: 10, anchor: 0, color: C.safety }) + text('UKC', 307, 127, { size: 12, anchor: 0, color: C.note, halo: true }) + text('squat', 243, 125, { size: 9.5, face: 'slope', color: C.soft, halo: true }),
+        };
+    },
+
+    // Floes, a lead through them, and the ice egg that says what they are.
+    polaris({ C, stroke, fill, text, rnd }) {
+        const s = 25, corner = new Map();
+        const at2 = (i, j) => { const k = `${i},${j}`; if (!corner.has(k)) corner.set(k, [196 + i * s + (rnd() - 0.5) * 13, 2 + j * s + (rnd() - 0.5) * 13]); return corner.get(k); };
+        const lead = [[196, 146], [226, 134], [250, 108], [282, 98], [306, 72], [334, 58], [352, 30], [384, 6]];
+        const far = (x, y) => Math.min(...lead.slice(1).map(([bx, by], i) => { const [ax, ay] = lead[i], t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)); }));
+        let floes = '';
+        for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) {
+            const q = [at2(i, j), at2(i + 1, j), at2(i + 1, j + 1), at2(i, j + 1)], cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4;
+            if (far(cx, cy) < 17) continue;
+            floes += `M${q.map(([x, y]) => P([cx + (x - cx) * 0.87, cy + (y - cy) * 0.87])).join('L')}z`;
+        }
+        const egg = [342, 116];
+        return {
+            ground: `<rect width="${W}" height="${H}" fill="${C.land}"/><rect x="190" width="220" height="${H}" fill="${C.tints[0]}"/>` + stroke(`M190 0V${H}`, C.coast, 1.1),
+            svg: fill(floes, C.plate, ` stroke="${C.contour}" stroke-width=".9" stroke-linejoin="round"`) + stroke(curve(lead), C.note, 1.5, ' stroke-dasharray="5 3"')
+                + heading(296, 84, 42, fill('M0-13C4-8 5-4 5 1V11H-5V1C-5-4-4-8 0-13z', C.ink))
+                + `<ellipse cx="${egg[0]}" cy="${egg[1]}" rx="27" ry="37" fill="${C.plate}" stroke="${C.ink}" stroke-width="1.5"/>` + stroke(`M${egg[0] - 23} ${egg[1] - 18}h46M${egg[0] - 27} ${egg[1]}h54M${egg[0] - 23} ${egg[1] + 18}h46`, C.ink, 0.8)
+                + [['8', 0, -22], ['5', -10, -5], ['3', 10, -5], ['6', -10, 13], ['4', 10, 13], ['5', -9, 30], ['4', 9, 30]].map(([t, x, y]) => text(t, egg[0] + x, egg[1] + y, { size: 12 })).join(''),
+        };
+    },
+
+    // Flue gas, scrubbed and cooled, through the deck seal and down into the tanks.
+    'inert-gas-simulator'({ C, stroke, fill, text }) {
+        const tanks = [0, 1, 2, 3, 4].map(i => 214 + i * 34), line = 84;
+        return {
+            svg: fill('M206 104H386L380 150Q378 154 372 154H218Q210 154 209 146z', C.plate, ` stroke="${C.ink}" stroke-width="1.5"`)
+                + tanks.map(x => `<rect x="${x}" y="110" width="30" height="38" fill="${C.tints[0]}" stroke="${C.soft}" stroke-width=".8"/><rect x="${x}" y="132" width="30" height="16" fill="${C.coast}" opacity=".55"/>`).join('')
+                + stroke(`M306 52H330V${line}M229 ${line}H365${tanks.map(x => `M${x + 15} ${line}V118`).join('')}`, C.note, 2) + tanks.map(x => fill(`M${x + 10} 92l10 7v-7l-10 7z`, C.ink)).join('')
+                + `<rect x="214" y="22" width="26" height="40" rx="4" fill="${C.tints[1]}" stroke="${C.ink}" stroke-width="1.4"/>` + stroke('M217 34H237M217 42H237M217 50H237', C.safety, 0.9, ' stroke-dasharray="2 2"') + stroke('M198 54H214M240 30H254', C.red, 2)
+                + `<circle cx="265" cy="34" r="11" fill="${C.plate}" stroke="${C.ink}" stroke-width="1.4"/>` + fill('M259 28l13 6l-13 6z', C.ink) + stroke('M276 34H284V52H288', C.note, 2)
+                + `<rect x="288" y="40" width="20" height="26" fill="${C.tints[0]}" stroke="${C.ink}" stroke-width="1.4"/>` + stroke('M288 54q5-3 10 0t10 0', C.safety, 1.1)
+                + text('scrubber', 227, 74, { size: 8.5, color: C.soft, halo: true }) + text('deck seal', 298, 35, { size: 8.5, color: C.soft, halo: true }) + text('O2 4%', 372, 76, { size: 11, color: C.note, anchor: 1, halo: true }),
+        };
+    },
+
+    // Two alongside, three at anchor, one on her way in.
+    'port-congestion-sim'({ C, stroke, fill, text }) {
+        const ship = (x, y, turn, c, k = 1) => heading(x, y, turn, `<g transform="scale(${k})">${fill('M0-19C4-14 6-9 6-4V15Q6 18 3 18H-3Q-6 18-6 15V-4C-6-9-4-14 0-19z', c, ` stroke="${C.ink}" stroke-width="1.2"`)}${stroke('M-4 9H4M-4 4H4M-4-1H4M-4-6H4', C.ink, 0.8)}</g>`);
+        const anchor = (x, y) => stroke(`M${x} ${y - 5}V${y + 6}M${x - 3.4} ${y - 2}h6.8M${x - 6} ${y + 1}q1 6 6 6t6-6`, C.note, 1.5) + `<circle cx="${x}" cy="${y - 7}" r="2" fill="none" stroke="${C.note}" stroke-width="1.3"/>`;
+        const roads = [[338, 42], [362, 92], [322, 134]];
+        return {
+            svg: [46, 118].map(y => `<path d="M180 ${y - 7}H262V${y + 7}H180z" fill="${C.land}" stroke="${C.ink}" stroke-width="1.3"/>` + stroke(`M206 ${y}H258`, C.soft, 0.8, ' stroke-dasharray="2 2"')).join('')
+                + ship(236, 31, 90, C.blue) + ship(236, 133, 90, C.green) + text('1', 272, 50, { size: 11, color: C.note }) + text('2', 272, 122, { size: 11, color: C.note })
+                + roads.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="23" fill="none" stroke="${C.note}" stroke-width="1.1" stroke-dasharray="4 3"/>` + ship(x - 7, y, 24, [C.yellow, C.red, C.plate][i], 0.8) + anchor(x + 10, y)).join('')
+                + stroke('M314 52Q284 64 262 82m2-7l-3 8l8-1', C.track, 1.4, ' stroke-dasharray="5 3"'),
+        };
+    },
+
+    // The slop chest: everything on the shelf, everything on the list.
+    'bonded-store'({ C, stroke, fill, text }) {
+        const bottle = (x, y, c) => fill(`M${x - 2.5} ${y - 34}h5v9q5 3 5 9V${y}h-15v-16q0-6 5-9z`, c, ` stroke="${C.ink}" stroke-width="1.1"`) + fill(`M${x - 7} ${y - 13}h14v8h-14z`, C.plate);
+        const pack = (x, y, c) => `<path d="M${x} ${y}v-22h15v22z" fill="${c}" stroke="${C.ink}" stroke-width="1.1"/>` + stroke(`M${x} ${y - 15}h15`, C.ink, 0.9);
+        const tin = (x, y, c) => `<path d="M${x} ${y}v-18h13v18z" fill="${c}" stroke="${C.ink}" stroke-width="1.1"/>` + stroke(`M${x} ${y - 14}h13M${x} ${y - 4}h13`, C.ink, 0.7);
+        const phone = [350, 86];
+        return {
+            svg: `<rect x="208" y="22" width="108" height="128" fill="${C.plate}" stroke="${C.ink}" stroke-width="1.7"/>` + fill('M208 82h108v5h-108zM208 145h108v5h-108z', C.ink)
+                + bottle(222, 82, C.green) + bottle(241, 82, C.yellow) + pack(255, 82, C.red) + pack(272, 82, C.blue) + tin(294, 82, C.dry)
+                + tin(215, 145, C.red) + tin(231, 145, C.red) + tin(223, 127, C.blue) + pack(252, 145, C.yellow) + pack(269, 145, C.yellow) + bottle(299, 145, C.blue)
+                + `<rect x="${phone[0] - 21}" y="${phone[1] - 40}" width="44" height="82" rx="6" fill="${C.plate}" stroke="${C.ink}" stroke-width="2"/>` + stroke([0, 1, 2, 3, 4].map(i => `M${phone[0] - 13} ${phone[1] - 24 + i * 12}h16`).join(''), C.soft, 1.6) + stroke([0, 1, 2, 3, 4].map(i => `M${phone[0] + 9} ${phone[1] - 24 + i * 12}h7`).join(''), C.note, 1.6) + stroke(`M${phone[0] - 13} ${phone[1] + 33}h29`, C.ink, 1.2),
+        };
+    },
+
+    // Collect every point, then reach the gate.
+    Cubby({ C, stroke, fill }) {
+        const ledge = (x, y, w, h = 200) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.land}"/>` + stroke(`M${x} ${y + h}V${y}h${w}v${h}`, C.coast, 1.4) + fill(`M${x} ${y}h${w}v5h-${w}z`, C.dry);
+        const point = (x, y) => `<circle cx="${x}" cy="${y}" r="4.4" fill="${C.yellow}" stroke="${C.ink}" stroke-width="1.1"/>`;
+        return {
+            ground: `<rect width="${W}" height="${H}" fill="${C.land}"/><rect x="190" width="220" height="${H}" fill="${C.tints[2]}"/>` + stroke(`M190 0V${H}`, C.coast, 1.1),
+            svg: ledge(190, 130, 52) + ledge(262, 104, 34) + ledge(300, 66, 30, 10) + ledge(346, 86, 60) + fill([242, 252, 296, 306, 316, 326, 336].map(x => `M${x} 162l5-12l5 12z`).join(''), C.red)
+                + stroke('M226 116Q246 58 276 92Q292 34 314 52Q336 40 352 72', C.track, 1.3, ' stroke-dasharray="3 3"')
+                + `<rect x="214" y="112" width="18" height="18" rx="2" fill="${C.blue}" stroke="${C.ink}" stroke-width="1.6"/>` + fill('M219 118h3v4h-3zM225 118h3v4h-3z', C.plate)
+                + point(247, 80) + point(279, 80) + point(315, 38) + point(340, 48)
+                + `<path d="M362 86V60q0-10 10-10t10 10V86z" fill="${C.plate}" stroke="${C.note}" stroke-width="2.4"/>`,
+        };
+    },
+
+    // A sound trace with the part worth keeping marked off.
+    clipmp3({ C, stroke, fill, rnd }) {
+        let out = '', kept = '';
+        for (let i = 0; i < 45; i++) {
+            const x = 206 + i * 4.1, a = 5 + 38 * Math.abs(Math.sin(i / 5.2)) * (0.45 + 0.55 * rnd()) * (0.6 + 0.4 * Math.sin(i / 14)), d = `M${f(x)} ${f(100 - a)}V${f(100 + a)}`;
+            if (i > 11 && i < 33) kept += d; else out += d;
+        }
+        return {
+            svg: `<rect x="253" y="46" width="88" height="108" fill="${C.note}" opacity=".12"/>` + stroke(out, C.contour, 2.4, ' stroke-linecap="round"') + stroke(kept, C.blue, 2.4, ' stroke-linecap="round"')
+                + stroke('M253 40V158M341 40V158', C.note, 1.6) + fill('M247 34h12v7l-6 5l-6-5zM335 34h12v7l-6 5l-6-5z', C.note)
+                + `<g fill="none" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round"><path d="M284 26l-4 4a6 6 0 0 1-9-9l6-6a6 6 0 0 1 9 0M281 23a6 6 0 0 0 9 0l6-6a6 6 0 0 0-9-9l-4 4" transform="translate(-66 8)"/><path d="M236 27H302m-6-5l6 5l-6 5" stroke-width="1.6"/></g>`
+                + fill('M318 32a5 4 0 1 1-1-3V14l14-3v18a5 4 0 1 1-1-3V17l-12 2.6z', C.ink),
         };
     },
 };

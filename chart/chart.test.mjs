@@ -6,6 +6,7 @@ import { draw } from './draw.mjs';
 import { character, lights } from './lights.mjs';
 import { drawPlan } from './plans.mjs';
 import { render } from './readme.mjs';
+import { CARGO, LAYOUTS, shipFiles, shipMarkup, tierStarts } from './ship.mjs';
 import { rings, survey as sound, toField, toPath } from './seabed.mjs';
 
 const real = JSON.parse(readFileSync(new URL('survey.json', import.meta.url), 'utf8'));
@@ -40,6 +41,72 @@ test('every plan draws, day and night', () => {
         assert.ok(svg.length < 60_000, `${l.repo} is ${svg.length} bytes`);
         assert.equal(svg, drawPlan(l, display));
     }
+});
+
+test('the ship is whole: every picture on the page is drawn, every container aboard once', () => {
+    const files = shipFiles(real), markup = shipMarkup(real);
+    for (const [name, svg] of files) { sane(svg); assert.ok(svg.length < 60_000, `${name} is ${svg.length} bytes`); }
+    const used = new Set([...markup.matchAll(/chart\/ship\/([\w.-]+\.svg)/g)].map(m => m[1]));
+    assert.deepEqual([...used].sort(), [...files.keys()].sort());
+    assert.equal(new Set(CARGO.map(c => c.id)).size, CARGO.length);
+    for (const c of CARGO) assert.equal(markup.split(`src="chart/ship/${c.id}.svg"`).length, 2, c.name);
+});
+
+test('counts on the containers are the survey\'s', () => {
+    const total = real.repos.reduce((a, r) => a + r.downloads, 0).toLocaleString('en-US');
+    assert.match(shipMarkup(real), new RegExp(`alt="Total downloads: ${total}"`));
+    // Without a count, a container just goes by its name.
+    assert.match(shipMarkup({ ...real, profile: undefined }), /alt="Followers"/);
+    for (const svg of shipFiles({ ...real, profile: undefined }).values()) sane(svg);
+});
+
+// Sets a run of pictures the way a browser does on GitHub: for each the first
+// <source> that matches, along the line until one does not fit.
+function setLines(markup, screen, theme) {
+    const fits = q => q.split(', ').some(part => [...part.matchAll(/\((min|max)-width: ([\d.]+)px\)/g)].every(([, end, px]) => (end === 'min' ? screen >= +px : screen <= +px)));
+    const lines = [[]];
+    let used = 0;
+    for (const [, picture] of markup.matchAll(/<picture>(.*?)<\/picture>/g)) {
+        const sources = [...picture.matchAll(/<source media="([^"]+)" srcset="([^"]+)"(?: width="([\d.]+)%?")?>/g)];
+        const [, , src, width] = sources.find(([, media]) => (media.includes('prefers-color-scheme') ? theme === 'dark' : fits(media)))
+            || [null, ...picture.match(/<img [^>]*src="([^"]+)" width="([\d.]+)%?"/)];
+        if (!+width) continue;
+        if (used + +width > 100) { lines.push([]); used = 0; }
+        used += +width;
+        lines.at(-1).push(src.split('/').pop().replace('.svg', ''));
+    }
+    return lines;
+}
+const SCREENS = [320, 390, 479, 480, 600, 659, 660, 767, 768, 849, 850, 945, 946, 1012, 1280, 2560];
+
+test('she is stowed to suit the screen, never more than five high', () => {
+    const seen = new Set();
+    for (const n of [24, 23, 22, 21]) {
+        const markup = shipMarkup(real, CARGO.slice(0, n));
+        assert.doesNotMatch(markup.replace(/<[^>]*>/g, ''), /\s/, 'no blanks between the pieces');
+        for (const screen of SCREENS) for (const theme of ['light', 'dark']) {
+            const lines = setLines(markup, screen, theme), layout = lines[0][0].replace('_top-', ''), L = LAYOUTS[layout], tiers = tierStarts(n, L.bays).length;
+            seen.add(layout);
+            assert.ok(tiers <= 5, `${tiers} tiers`);
+            assert.equal(lines.length, tiers + 2, `${layout} with ${n}: bridge, ${tiers} tiers, hull`);
+            assert.deepEqual(lines.at(-1), [`_hull-${layout}-${theme === 'dark' ? 'night' : 'paper'}`]);
+            lines.slice(1, -1).forEach((line, i) => {
+                assert.equal(line[0], `_aft${i}-${layout}`);
+                assert.equal(line.filter(p => !p.startsWith('_')).length, i || n % L.bays === 0 ? L.bays : n % L.bays);
+            });
+        }
+    }
+    assert.equal(seen.size, Object.keys(LAYOUTS).length, 'every layout has a screen');
+});
+
+test('one chart, the right one, on every screen and theme', () => {
+    const page = render(readFileSync(new URL('../README.md', import.meta.url), 'utf8'), real), hero = page.slice(0, page.indexOf('</a>'));
+    for (const screen of SCREENS) for (const theme of ['light', 'dark']) {
+        const tall = screen < 600 || (screen >= 768 && screen < 850);
+        assert.deepEqual(setLines(hero, screen, theme), [[`${theme === 'dark' ? 'night' : 'paper'}-${tall ? 'tall' : 'wide'}`]]);
+    }
+    // GitHub overrules a query that names a theme, so none may name the screen too.
+    for (const [, media] of page.matchAll(/media="([^"]+)"/g)) assert.ok(!(media.includes('prefers-color-scheme') && media.includes('width')), media);
 });
 
 test('the same survey gives the same chart', () => {

@@ -11,6 +11,8 @@ on:
     paths:
       - chart/*.mjs
       - chart/lights.json
+      - chart/cargo.json
+      - chart/logos.json
       - chart/type/faces.json
       - .github/workflows/chart.yml
 

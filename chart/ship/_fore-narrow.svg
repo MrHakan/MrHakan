@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86.25" width="86" height="86.25" role="img" aria-label="Foremast">
+<!-- Drawn by chart/ship.mjs. Edit that, not this. -->
+<defs></defs>
+<path d="M44.72 86.25V12M44.72 20L76.72 86.25M44.72 20L12.719999999999999 86.25" stroke="#14181c" stroke-width="1" fill="none"/><path d="M44.72 86.25V12M36.72 28H52.72" stroke="#14181c" stroke-width="3.4"/><path d="M44.72 86.25V12M36.72 28H52.72" stroke="#dfe4e8" stroke-width="1.8"/><circle cx="44.72" cy="12" r="8" fill="#ffe9a8" opacity=".3"/><circle cx="44.72" cy="12" r="2.8" fill="#ffe9a8" stroke="#14181c" stroke-width=".7"/>
+</svg>
