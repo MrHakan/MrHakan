@@ -6,7 +6,7 @@ import { draw } from './draw.mjs';
 import { character, lights } from './lights.mjs';
 import { drawPlan } from './plans.mjs';
 import { render } from './readme.mjs';
-import { shipFiles, shipMarkup, stowage } from './ship.mjs';
+import { CARGO, shipFiles, shipMarkup, stowage } from './ship.mjs';
 import { rings, survey as sound, toField, toPath } from './seabed.mjs';
 
 const real = JSON.parse(readFileSync(new URL('survey.json', import.meta.url), 'utf8'));
@@ -43,18 +43,25 @@ test('every plan draws, day and night', () => {
     }
 });
 
-test('the ship is whole: every picture on the page is drawn, every project aboard once', () => {
-    const sections = lights(real), files = shipFiles(sections, real), markup = shipMarkup(sections);
+test('the ship is whole: every picture on the page is drawn, every container aboard once', () => {
+    const files = shipFiles(real), markup = shipMarkup(real);
     for (const [name, svg] of files) { sane(svg); assert.ok(svg.length < 60_000, `${name} is ${svg.length} bytes`); }
     const used = new Set([...markup.matchAll(/chart\/ship\/([\w.-]+\.svg)/g)].map(m => m[1]));
     assert.deepEqual([...used].sort(), [...files.keys()].sort());
-    const aboard = stowage(sections).flat().map(c => c.id), projects = sections.flatMap(s => s.lights).filter(l => l.plan).map(l => l.repo);
-    assert.deepEqual([...aboard].sort(), [...projects, 'ageoftroll'].sort());
-    for (const c of stowage(sections).flat()) assert.equal(markup.split(`href="${c.href}"`).length, 2, `${c.name} has one link`);
+    assert.equal(new Set(CARGO.map(c => c.id)).size, CARGO.length);
+    assert.deepEqual(stowage().flat(), CARGO);
+});
+
+test('counts on the containers are the survey\'s', () => {
+    const total = real.repos.reduce((a, r) => a + r.downloads, 0).toLocaleString('en-US');
+    assert.match(shipMarkup(real), new RegExp(`alt="Total downloads: ${total}"`));
+    // Without a count, a container just goes by its name.
+    assert.match(shipMarkup({ ...real, profile: undefined }), /alt="Followers"/);
+    for (const svg of shipFiles({ ...real, profile: undefined }).values()) sane(svg);
 });
 
 test('the pictures of the ship leave no gap', () => {
-    const markup = shipMarkup(lights(real));
+    const markup = shipMarkup(real);
     assert.doesNotMatch(markup.replace(/<[^>]*>/g, ''), /\s/);
     for (const row of markup.split('<br>')) {
         const widths = [...row.matchAll(/width="([\d.]+)%"/g)].map(m => +m[1]);
@@ -62,11 +69,8 @@ test('the pictures of the ship leave no gap', () => {
     }
 });
 
-test('she still floats with a card more or fewer', () => {
-    for (const drop of [1, 2, 3, 9]) {
-        const sections = lights(real).map((s, i) => (i ? s : { ...s, lights: s.lights.slice(drop) }));
-        for (const svg of shipFiles(sections, real).values()) sane(svg);
-    }
+test('she still floats with fewer containers', () => {
+    for (const n of [1, 5, 22, 23]) for (const svg of shipFiles(real, CARGO.slice(0, n)).values()) sane(svg);
 });
 
 test('the same survey gives the same chart', () => {

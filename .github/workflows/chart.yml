@@ -7,10 +7,12 @@ on:
     - cron: "43 4 * * 4" # Thursdays
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, claude/gracious-tesla-e4uvva]
     paths:
       - chart/*.mjs
       - chart/lights.json
+      - chart/cargo.json
+      - chart/logos.json
       - chart/type/faces.json
       - .github/workflows/chart.yml
 

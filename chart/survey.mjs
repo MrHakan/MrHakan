@@ -28,6 +28,7 @@ async function gql(query, variables) {
 
 const { user: head } = await gql(`query($login: String!) {
     user(login: $login) {
+        followers { totalCount }
         contributionsCollection {
             contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
         }
@@ -86,9 +87,25 @@ function isoWeek(date) {
     return [year, 1 + Math.floor((thursday - Date.UTC(year, 0, 1)) / 604800000)];
 }
 const file = new URL('survey.json', import.meta.url);
-const corrections = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).corrections || [] : [];
+const last = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+const corrections = last.corrections || [];
 const week = isoWeek(today);
 if (String(corrections.at(-1)) !== String(week)) corrections.push(week);
+
+// Profile views are counted by komarev.com, which the README calls once a visit.
+// If it is down, last week's count stands.
+async function views() {
+    for (let tries = 0; tries < 3; tries++) {
+        try {
+            const res = await fetch(`https://komarev.com/ghpvc/?username=${user}&style=flat`, { signal: AbortSignal.timeout(12000) });
+            const found = [...(await res.text()).matchAll(/>\s*([\d,]+)\s*<\/text>/g)].at(-1);
+            if (res.ok && found) return Number(found[1].replace(/,/g, ''));
+            console.warn(`no profile views from komarev.com (HTTP ${res.status})`);
+        } catch (e) { console.warn(`no profile views from komarev.com (${e.message})`); }
+    }
+    return last.profile?.views;
+}
+const profile = { followers: head.followers.totalCount, views: await views() };
 
 // One line per day and per repository, so a weekly correction reads as a diff.
 const lines = list => list.map(x => '    ' + JSON.stringify(x)).join(',\n');
@@ -96,6 +113,7 @@ writeFileSync(file, `{
   "user": ${JSON.stringify(user)},
   "surveyed": "${surveyed}",
   "corrections": ${JSON.stringify(corrections.slice(-52))},
+  "profile": ${JSON.stringify(profile)},
   "days": [
 ${lines(days)}
   ],

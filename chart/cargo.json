@@ -1,0 +1,29 @@
+{
+  "about": "What the ship carries, four to a tier, top tier first. A container shows its name, or its name and what it says, or its name and a count from survey.json. Logos are in logos.json.",
+  "containers": [
+    {"id": "website", "name": "Website", "says": "mrhakan.github.io", "logo": "globe", "color": "#0b7fc0", "href": "https://mrhakan.github.io/"},
+    {"id": "discord", "name": "Discord", "says": "mrhakan", "logo": "discord", "color": "#5865f2"},
+    {"id": "followers", "name": "Followers", "count": "followers", "logo": "github", "color": "#0b3d91", "href": "https://github.com/MrHakan?tab=followers"},
+    {"id": "downloads", "name": "Total downloads", "count": "downloads", "logo": "download", "color": "#0e7f8f", "href": "https://github.com/MrHakan?tab=repositories"},
+    {"id": "views", "name": "Profile views", "count": "views", "logo": "eye", "color": "#7a3b8f", "href": "https://github.com/MrHakan"},
+    {"id": "xerj", "name": "XERJ Corpus Hub", "says": "contributor", "logo": "x", "color": "#8f2f3c", "href": "https://hub.xerj.org/contributors/MrHakan"},
+    {"id": "dotnet", "name": ".NET", "logo": "net", "color": "#512bd4", "href": "https://github.com/MrHakan?tab=repositories&language=c%23"},
+    {"id": "nodejs", "name": "Node.js", "logo": "nodedotjs", "color": "#2f8a2f", "href": "https://github.com/MrHakan?tab=repositories&language=javascript"},
+    {"id": "javascript", "name": "JavaScript", "logo": "javascript", "color": "#f7df1e", "href": "https://github.com/MrHakan?tab=repositories&language=javascript"},
+    {"id": "csharp", "name": "C#", "logo": "sharp", "color": "#68217a", "href": "https://github.com/MrHakan?tab=repositories&language=c%23"},
+    {"id": "java", "name": "Java", "logo": "openjdk", "color": "#ed8b00", "href": "https://github.com/MrHakan?tab=repositories&language=java"},
+    {"id": "python", "name": "Python", "logo": "python", "color": "#3776ab", "href": "https://github.com/MrHakan?tab=repositories&language=python"},
+    {"id": "kotlin", "name": "Kotlin", "logo": "kotlin", "color": "#7f52ff", "href": "https://github.com/MrHakan?tab=repositories&language=kotlin"},
+    {"id": "html5", "name": "HTML5", "logo": "html5", "color": "#e34f26", "href": "https://github.com/MrHakan?tab=repositories&language=html"},
+    {"id": "css3", "name": "CSS3", "logo": "css", "color": "#1572b6", "href": "https://github.com/MrHakan?tab=repositories"},
+    {"id": "go", "name": "Go", "logo": "go", "color": "#00add8", "href": "https://github.com/MrHakan?tab=repositories&language=go"},
+    {"id": "typescript", "name": "TypeScript", "logo": "typescript", "color": "#3178c6", "href": "https://github.com/MrHakan?tab=repositories&language=typescript"},
+    {"id": "powershell", "name": "PowerShell", "logo": "powershell", "color": "#5391fe", "href": "https://github.com/MrHakan?tab=repositories&language=powershell"},
+    {"id": "visualbasic", "name": "Visual Basic", "logo": "vb", "color": "#945db7", "href": "https://github.com/MrHakan?tab=repositories"},
+    {"id": "autohotkey", "name": "AutoHotkey", "logo": "autohotkey", "color": "#334455", "href": "https://github.com/MrHakan?tab=repositories&language=autohotkey"},
+    {"id": "android", "name": "Android", "logo": "android", "color": "#3ddc84", "href": "https://github.com/MrHakan?tab=repositories&language=kotlin"},
+    {"id": "unity", "name": "Unity", "logo": "unity", "color": "#2f2f33", "href": "https://github.com/MrHakan?tab=repositories"},
+    {"id": "git", "name": "Git", "logo": "git", "color": "#f05032", "href": "https://github.com/MrHakan?tab=repositories"},
+    {"id": "visualstudio", "name": "Visual Studio", "logo": "visualstudio", "color": "#5c2d91", "href": "https://github.com/MrHakan?tab=repositories"}
+  ]
+}

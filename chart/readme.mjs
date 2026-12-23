@@ -46,7 +46,7 @@ function tally(survey) {
 }
 
 export function render(text, survey) {
-    const parts = { lights: `\n${sections(survey)}\n`, tally: tally(survey), ship: shipMarkup(lights(survey)) };
+    const parts = { lights: `\n${sections(survey)}\n`, tally: tally(survey), ship: shipMarkup(survey) };
     for (const [name, body] of Object.entries(parts)) {
         const open = `<!-- chart:${name} -->`, close = `<!-- /chart:${name} -->`;
         const a = text.indexOf(open), b = text.indexOf(close);

@@ -1,26 +1,27 @@
-// The ship at the foot of the page: one container per project, each a link.
+// The ship at the foot of the page. What used to be a row of badges is her
+// cargo: one container each, and each its own link.
 //
 // A picture in a README can carry one link only, so she is built out of many:
 // a strip for the mast, then a row of pictures per tier of containers with a
 // piece of the accommodation in front of it, then the hull and the sea. They
 // are set edge to edge, and every joint falls on a deck line or a container
-// frame, where a hair's gap does not show.
-//
-// A 20 ft container is 2.34 times as long as it is high, and the cards are
-// 2.35, so a card is a container as it stands. Phones get taller boxes with
-// just the name, and taller strips to go with them.
+// frame, where a hair's gap does not show. Phones get taller boxes with bigger
+// lettering, and taller strips to go with them.
+import { readFileSync } from 'node:fs';
 import { DISPLAYS } from './palette.mjs';
 import { Lettering, width } from './lettering.mjs';
-import { picture } from './plans.mjs';
 import { rng } from './seabed.mjs';
 
 const BAYS = 4, BOX = 160, AFT = 122, FORE = 118, WIDE = AFT + BAYS * BOX + FORE;   // 880, like the chart
 export const SIZES = { wide: { tier: 68, top: 66, hull: 196 }, tall: { tier: 100, top: 108, hull: 236 } };
+const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+const LOGOS = read('logos.json');
+export const CARGO = read('cargo.json').containers;
 const f = v => String(Math.round(v * 10) / 10);
 
 const PAINT = {
-    paper: { boxes: ['#21618f', '#a5402c', '#2c7650', '#8d6410'], hull: '#22384c', boot: '#a5402c', house: '#f7f6f1', deck: '#c9ccc9', glass: '#33495b', ink: '#1b1b1a', lamp: '#dca414', funnel: '#21618f' },
-    night: { boxes: ['#1d4d71', '#7e3325', '#22593d', '#6d4e10'], hull: '#1b2c3c', boot: '#6e2c20', house: '#8f9aa3', deck: '#66727c', glass: '#ffd98a', ink: '#070a0e', lamp: '#fff3c4', funnel: '#1d4d71' },
+    paper: { hull: '#22384c', boot: '#a5402c', house: '#f7f6f1', deck: '#c9ccc9', glass: '#33495b', ink: '#1b1b1a', lamp: '#dca414', funnel: '#21618f' },
+    night: { hull: '#1b2c3c', boot: '#6e2c20', house: '#8f9aa3', deck: '#66727c', glass: '#ffd98a', ink: '#070a0e', lamp: '#fff3c4', funnel: '#1d4d71' },
 };
 const page = (w, h, title, body, { defs = '', style = '' } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${title}">
 <!-- Drawn by chart/ship.mjs. Edit that, not this. -->
@@ -29,57 +30,54 @@ ${body}
 </svg>
 `;
 
-// What she carries: every light, and age of troll, which has no repository of
-// its own. Colours are by section; the stowage keeps like from like.
-export function stowage(sections) {
-    const cargo = sections.flatMap((s, i) => s.lights.filter(l => l.plan).map(l => ({ id: l.repo, name: l.name, href: l.live ? l.homepage : `https://github.com/MrHakan/${l.repo}`, paint: i % 3 })));
-    cargo.push({ id: 'ageoftroll', name: 'Age of Troll', href: 'https://mrhakan.github.io/?app=ageoftroll', paint: 3 });
-    const r = rng(20), same = (a, b) => (a && b && a.paint === b.paint ? 1 : 0);
-    const clash = list => list.reduce((n, c, i) => n + (i % BAYS ? 3 * same(c, list[i - 1]) : 0) + 2 * same(c, list[i - BAYS]) + (i % BAYS && i >= BAYS ? same(c, list[i - BAYS - 1]) : 0), 0);
-    let best = cargo, low = clash(cargo);
-    for (let k = 0; k < 4000 && low; k++) {
-        const next = [...best], a = Math.floor(r() * next.length), b = Math.floor(r() * next.length);
-        [next[a], next[b]] = [next[b], next[a]];
-        const cost = clash(next);
-        if (cost <= low) { best = next; low = cost; }
-    }
-    // Lowest tier first; a short top tier is loaded from aft.
-    const tiers = [];
-    for (let i = 0; i < best.length; i += BAYS) tiers.unshift(best.slice(i, i + BAYS));
+// Top tier first. When the last tier would come up short, it is the top one
+// that does, loaded from aft.
+export function stowage(cargo = CARGO) {
+    const short = cargo.length % BAYS, tiers = short ? [cargo.slice(0, short)] : [];
+    for (let i = short; i < cargo.length; i += BAYS) tiers.push(cargo.slice(i, i + BAYS));
     return tiers;
 }
 
-const twoLines = (name, max, style) => {
-    if (width(name, style) <= max || !name.includes(' ')) return [name];
-    const words = name.split(' ');
-    return words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).sort((a, b) => Math.max(...a.map(l => width(l, style))) - Math.max(...b.map(l => width(l, style))))[0];
-};
+const counts = survey => ({
+    downloads: survey.repos.reduce((a, r) => a + r.downloads, 0),
+    followers: survey.profile?.followers,
+    views: survey.profile?.views,
+});
 
-export function container(c, display, format) {
-    const paint = PAINT[display], type = new Lettering(), h = SIZES[format].tier, w = BOX, color = paint.boxes[c.paint];
-    let ribs = '', body = `<rect x=".8" y=".5" width="${w - 1.6}" height="${h - 1}" fill="${color}"/>`, defs = '';
+const channel = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+const dim = (hex, k) => '#' + [0, 1, 2].map(i => Math.round(channel(hex, i) * (1 - k)).toString(16).padStart(2, '0')).join('');
+const light = hex => [0.2126, 0.7152, 0.0722].reduce((a, w, i) => { const v = channel(hex, i) / 255; return a + w * (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0);
+
+export function container(c, survey, display, format) {
+    const paint = PAINT[display], type = new Lettering(), h = SIZES[format].tier, w = BOX, tall = format === 'tall';
+    const color = display === 'night' ? dim(c.color, 0.2) : c.color, ink = 1.05 / (light(color) + 0.05) >= 2.9 ? '#ffffff' : '#15181c';
+    const count = c.count && counts(survey)[c.count], says = c.says || (count != null ? count.toLocaleString('en-US') : '');
+    let ribs = '', body = `<rect x=".8" y=".5" width="${w - 1.6}" height="${h - 1}" fill="${color}"/>`;
     for (let x = 8; x < w - 6; x += 5) ribs += `M${x} 6V${h - 6}`;
-    body += `<path d="${ribs}" stroke="#000" stroke-opacity=".13" stroke-width="2"/>`;
-    const lettering = (lines, x, size, lead, anchor) => lines.map((l, i) => type.line(l, { face: 'sans', size, x, y: h / 2 + size * 0.35 + (i - (lines.length - 1) / 2) * lead, anchor, track: 6, attrs: ' fill="#fff"' })).join('');
-    if (format === 'wide') {
-        // The card's picture, stencilled on the forward end.
-        const px = 80, pw = 70, ph = h - 14, art = picture(c.id, display), vw = 176, vh = vw * ph / pw;
-        defs = art.defs;
-        body += `<svg x="${px}" y="7" width="${pw}" height="${ph}" viewBox="${f(297 - vw / 2)} ${f(85 - vh / 2)} ${vw} ${f(vh)}">${art.svg}</svg><rect x="${px}" y="7" width="${pw}" height="${ph}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/>`;
-        let size = 15;
-        const fit = s => twoLines(c.name, 66, { face: 'sans', size: s, track: 6 });
-        while (size > 10 && Math.max(...fit(size).map(l => width(l, { face: 'sans', size, track: 6 }))) > 67) size -= 0.5;
-        body += lettering(fit(size), 9, size, size * 1.12, 0);
-    } else {
-        let size = 33;
-        const fit = s => twoLines(c.name, 138, { face: 'sans', size: s, track: 6 });
-        while (size > 18 && Math.max(...fit(size).map(l => width(l, { face: 'sans', size, track: 6 }))) > 140) size -= 0.5;
-        body += lettering(fit(size), w / 2, size, size * 1.08, 0.5);
-    }
+    body += `<path d="${ribs}" stroke="#000" stroke-opacity=".1" stroke-width="2"/>`;
+    const mark = (cx, cy, size) => {
+        const logo = LOGOS[c.logo];
+        // Languages whose mark is only their name spelled out get a letter tile.
+        if (logo.tile) return `<rect x="${f(cx - size / 2)}" y="${f(cy - size / 2)}" width="${size}" height="${size}" rx="${f(size / 8)}" fill="${ink}"/>` + type.line(logo.tile, { face: 'sans', size: size * (logo.tile.length > 1 ? 0.62 : 0.86), x: cx, y: cy + size * (logo.tile.length > 1 ? 0.22 : 0.31), anchor: 0.5, attrs: ` fill="${color}" stroke="${color}" stroke-width="30"` });
+        size *= logo.scale || 1;
+        const k = size / 24;
+        return `<g transform="translate(${f(cx - size / 2)} ${f(cy - size / 2)}) scale(${k.toFixed(3)})"${logo.d ? ` fill="${ink}"` : ` fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`}><path d="${logo.d || logo.line}"/></g>`;
+    };
+    // The biggest size at which the text fits, up to max.
+    const put = (text, x, y, max, room, anchor, faint) => {
+        let size = max;
+        while (size > 6 && width(text, { face: 'sans', size, track: 8 }) > room) size -= 0.5;
+        return type.line(text, { face: 'sans', size, x, y: y + size * 0.35, anchor, track: 8, attrs: ` fill="${ink}"${faint ? ' fill-opacity=".85"' : ''}` });
+    };
+    if (!tall) {
+        body += mark(28, h / 2, 31);
+        body += says ? put(c.name, 52, h / 2 - 11, 11.5, 98, 0, true) + put(says, 52, h / 2 + 8, 21, 98, 0) : put(c.name, 52, h / 2, 19, 98, 0);
+    } else if (says) body += put(c.name, w / 2, 29, 23, 140, 0.5, true) + put(says, w / 2, 63, 37, 142, 0.5);
+    else body += mark(w / 2, 33, 36) + put(c.name, w / 2, 73, 27, 142, 0.5);
     // Top and bottom rails, end posts, corner castings.
     body += `<path d="M.8 2.5H${w - 0.8}M.8 ${h - 2.5}H${w - 0.8}" stroke="#000" stroke-opacity=".38" stroke-width="4"/><path d="M2.8 .5V${h - 0.5}M${w - 2.8} .5V${h - 0.5}" stroke="#000" stroke-opacity=".28" stroke-width="4"/>`
         + `<path d="${[[0.8, 0.5], [w - 7.8, 0.5], [0.8, h - 5.5], [w - 7.8, h - 5.5]].map(([x, y]) => `M${x} ${y}h7v5h-7z`).join('')}" fill="${paint.ink}"/><path d="${[[4.3, 3], [w - 4.3, 3], [4.3, h - 3], [w - 4.3, h - 3]].map(([x, y]) => `M${x - 1.5} ${y}h3`).join('')}" stroke="${paint.deck}" stroke-width="1.8" stroke-linecap="round"/>`;
-    return page(w, h, c.name, body, { defs: defs + type.defs() });
+    return page(w, h, says ? `${c.name}: ${says}` : c.name, body, { defs: type.defs() });
 }
 
 // One tier's worth of the ship abaft the containers: casing and accommodation.
@@ -87,7 +85,7 @@ export function aft(tier, tiers, display, format) {
     const p = PAINT[display], h = SIZES[format].tier, decks = 2, d = h / decks, last = tier === tiers - 1;
     let body = tier === 0 ? '' : `<rect x="8" y="0" width="34" height="${h}" fill="${p.deck}" stroke="none"/><path d="M8 0V${h}" stroke="${p.ink}" stroke-width="1.4"/>`;
     // The funnel stands on the casing and takes up the top tier.
-    if (tier === 0) body += `<path d="M10 0H40L42 ${h}H8z" fill="${p.funnel}" stroke="${p.ink}" stroke-width="1.4"/><path d="M9.4 ${h * 0.3}H40.6V${h * 0.62}H9z" fill="#fff"/><path transform="translate(25 ${h * 0.46}) scale(${h / 40})" d="M0-5L1.4-1.7L5-1.5L2.2.8L3.1 4.2L0 2.3L-3.1 4.2L-2.2.8L-5-1.5L-1.4-1.7z" fill="${p.boxes[1]}"/>`;
+    if (tier === 0) body += `<path d="M10 0H40L42 ${h}H8z" fill="${p.funnel}" stroke="${p.ink}" stroke-width="1.4"/><path d="M9.4 ${h * 0.3}H40.6V${h * 0.62}H9z" fill="#fff"/><path transform="translate(25 ${h * 0.46}) scale(${h / 40})" d="M0-5L1.4-1.7L5-1.5L2.2.8L3.1 4.2L0 2.3L-3.1 4.2L-2.2.8L-5-1.5L-1.4-1.7z" fill="${p.boot}"/>`;
     else for (let i = 0; i < decks; i++) body += `<path d="M14 ${f(i * d + d * 0.3)}h22M14 ${f(i * d + d * 0.45)}h22M14 ${f(i * d + d * 0.6)}h22" stroke="${p.ink}" stroke-opacity=".45" stroke-width="1.4"/>`;
     body += `<rect x="42" y="0" width="74" height="${h}" fill="${p.house}"/><path d="M42 0V${h}M116 0V${h}" stroke="${p.ink}" stroke-width="1.4"/>`;
     const r = rng(tier * 7 + 3);
@@ -101,7 +99,7 @@ export function aft(tier, tiers, display, format) {
         body += `<path d="M42 ${f(y + d - 1)}H120" stroke="${p.ink}" stroke-width="2"/><path d="M116 ${f(y + d - 8)}H121V${f(y + d)}" fill="none" stroke="${p.ink}" stroke-width=".9"/>`;
     }
     body += `<path d="M8 ${h - 1}H42" stroke="${p.ink}" stroke-width="2"/>`;
-    if (last) body += `<rect x="74" y="${f(h - d + d * 0.24)}" width="11" height="${f(d * 0.76)}" fill="${p.boxes[1]}" stroke="${p.ink}" stroke-width="1"/>`;
+    if (last) body += `<rect x="74" y="${f(h - d + d * 0.24)}" width="11" height="${f(d * 0.76)}" fill="${p.boot}" stroke="${p.ink}" stroke-width="1"/>`;
     // A free-fall lifeboat on its slip over the stern.
     if (tier === tiers - 2) body += `<g transform="translate(12 ${f(h * 0.62)}) rotate(-24)"><path d="M-9-7H11q9 2 11 8q-3 6-11 6H-9q-4-7 0-14z" fill="#e8772e" stroke="${p.ink}" stroke-width="1.3"/><path d="M-3-7v-4h9v4" fill="#e8772e" stroke="${p.ink}" stroke-width="1.2"/></g>`;
     return page(AFT, h, 'Accommodation', body);
@@ -173,29 +171,30 @@ export function hull(survey, display, format) {
     });
 }
 
-const slug = id => id.toLowerCase();
-
 // Every picture she is made of, by file name.
-export function shipFiles(sections, survey) {
-    const tiers = stowage(sections), files = new Map();
+export function shipFiles(survey, cargo = CARGO) {
+    const tiers = stowage(cargo), files = new Map();
     for (const display of Object.keys(DISPLAYS)) for (const format of Object.keys(SIZES)) {
         const put = (name, svg) => files.set(`${name}-${display}-${format}.svg`, svg);
         put('_top', top(display, format));
         put('_fore', fore(display, format));
         put('_hull', hull(survey, display, format));
-        tiers.forEach((row, i) => { put(`_aft${i}`, aft(i, tiers.length, display, format)); for (const c of row) put(slug(c.id), container(c, display, format)); });
+        tiers.forEach((row, i) => { put(`_aft${i}`, aft(i, tiers.length, display, format)); for (const c of row) put(c.id, container(c, survey, display, format)); });
     }
     return files;
 }
 
 // And how they go together on the page. No blanks between the pictures of a
 // row: the page would set them as gaps.
-export function shipMarkup(sections) {
-    const tiers = stowage(sections), home = 'https://mrhakan.github.io/', share = w => `${(w / WIDE * 99.5).toFixed(2)}%`;
+export function shipMarkup(survey, cargo = CARGO) {
+    const tiers = stowage(cargo), home = 'https://mrhakan.github.io/', share = w => `${(w / WIDE * 99.5).toFixed(2)}%`;
+    const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     const part = (name, w, alt, href) => {
         const src = (display, format) => `chart/ship/${name}-${display}-${format}.svg`, phone = '(max-width: 600px)', dark = '(prefers-color-scheme: dark)';
-        return `<a href="${href}"><picture><source media="${phone} and ${dark}" srcset="${src('night', 'tall')}"><source media="${phone}" srcset="${src('paper', 'tall')}"><source media="${dark}" srcset="${src('night', 'wide')}"><img align="top" width="${share(w)}" src="${src('paper', 'wide')}" alt="${alt}"></picture></a>`;
+        const shown = `<picture><source media="${phone} and ${dark}" srcset="${src('night', 'tall')}"><source media="${phone}" srcset="${src('paper', 'tall')}"><source media="${dark}" srcset="${src('night', 'wide')}"><img align="top" width="${share(w)}" src="${src('paper', 'wide')}" alt="${attr(alt)}"></picture>`;
+        return href ? `<a href="${attr(href)}">${shown}</a>` : shown;
     };
-    const rows = [part('_top', AFT, '', home), ...tiers.map((row, i) => part(`_aft${i}`, AFT, '', home) + row.map(c => part(slug(c.id), BOX, c.name, c.href)).join('') + (i === tiers.length - 1 && row.length === BAYS ? part('_fore', FORE, '', home) : '')), part('_hull', WIDE, 'The MrHakan, a container ship under way with every project on board', home)];
+    const label = c => (c.says ? `${c.name}: ${c.says}` : c.count && counts(survey)[c.count] != null ? `${c.name}: ${counts(survey)[c.count].toLocaleString('en-US')}` : c.name);
+    const rows = [part('_top', AFT, '', home), ...tiers.map((row, i) => part(`_aft${i}`, AFT, '', home) + row.map(c => part(c.id, BOX, label(c), c.href)).join('') + (i === tiers.length - 1 && row.length === BAYS ? part('_fore', FORE, '', home) : '')), part('_hull', WIDE, 'The MrHakan, a container ship under way', home)];
     return `<p>${rows.join('<br>')}</p>`;
 }

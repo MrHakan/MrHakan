@@ -476,6 +476,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     };
     const sections = lights(data);
     fillFolder('plans', new Map(sections.flatMap(s => s.lights).filter(l => l.plan).flatMap(l => Object.keys(DISPLAYS).map(d => [`${l.repo.toLowerCase()}-${d}.svg`, drawPlan(l, d)]))));
-    fillFolder('ship', shipFiles(sections, data));
+    fillFolder('ship', shipFiles(data));
     if (!process.argv.includes('--no-readme')) updateReadme(data, new URL('../README.md', import.meta.url));
 }

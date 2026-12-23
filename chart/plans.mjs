@@ -82,16 +82,6 @@ function shore({ C, stroke, fill, rnd }) {
 
 const heading = (x, y, turn, svg) => `<g transform="translate(${f(x)} ${f(y)})rotate(${f(turn)})">${svg}</g>`;
 
-// Just the picture of a plan, without its frame, title or lettering.
-export function picture(name, display) {
-    const C = DISPLAYS[display], none = () => '';
-    const stroke = (d, color, w = 1, more = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f(w * 1.7)}"${more}/>`;
-    const fill = (d, color, more = '') => `<path d="${d}" fill="${color}"${more}/>`;
-    const kit = { C, night: display === 'night', stroke, fill, text: none, rnd: rng(seedOf(name)) };
-    const art = ART[name](kit);
-    return { defs: art.defs || '', svg: (art.ground ?? shore(kit)) + art.svg };
-}
-
 const ART = {
     // The strait itself, north up: Europe carries the title, Asia is on the right.
     bridge3d({ C, night, stroke, fill, text }) {
@@ -472,16 +462,6 @@ const ART = {
                 + stroke('M253 40V158M341 40V158', C.note, 1.6) + fill('M247 34h12v7l-6 5l-6-5zM335 34h12v7l-6 5l-6-5z', C.note)
                 + `<g fill="none" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round"><path d="M284 26l-4 4a6 6 0 0 1-9-9l6-6a6 6 0 0 1 9 0M281 23a6 6 0 0 0 9 0l6-6a6 6 0 0 0-9-9l-4 4" transform="translate(-66 8)"/><path d="M236 27H302m-6-5l6 5l-6 5" stroke-width="1.6"/></g>`
                 + fill('M318 32a5 4 0 1 1-1-3V14l14-3v18a5 4 0 1 1-1-3V17l-12 2.6z', C.ink),
-        };
-    },
-
-    // For the ship only: the card for age of troll is the match on the page.
-    ageoftroll({ C, stroke, fill }) {
-        const fort = (x, c) => fill(`M${x} 128V68h9v9h9v-9h10v9h9v-9h9v60z`, c, ` stroke="${C.ink}" stroke-width="1.8"`) + fill(`M${x + 16} 128v-16q7-9 14 0v16z`, C.ink) + stroke(`M${x + 23} 68V44`, C.ink, 1.6) + fill(`M${x + 23} 44l15 6l-15 6z`, c);
-        const troll = (x, r) => `<circle cx="${x}" cy="${128 - r}" r="${r}" fill="${C.yellow}" stroke="${C.ink}" stroke-width="1.6"/>` + fill(disc(x - r / 3, 128 - r * 1.2, r / 7) + disc(x + r / 3, 128 - r * 1.2, r / 7), C.ink) + stroke(`M${f(x - r / 2)} ${f(128 - r * 0.7)}q${f(r / 2)} ${f(r / 2)} ${f(r)} 0`, C.ink, 1.6);
-        return {
-            ground: `<rect width="${W}" height="${H}" fill="${C.tints[2]}"/><rect y="128" width="${W}" height="60" fill="${C.dry}"/>` + stroke('M0 128H400', C.coast, 1.6),
-            svg: fort(208, C.blue) + fort(338, C.red) + troll(272, 15) + troll(300, 9) + troll(322, 11),
         };
     },
 };
