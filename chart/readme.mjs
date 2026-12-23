@@ -9,16 +9,31 @@ const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
 const count = n => n.toLocaleString('en-US');
 const and = list => list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0];
 
-function lightList(survey) {
-    return lights(survey).filter(s => s.lights.length).map(({ title, lights: list }) => [
-        `### ${title}`, '',
-        ...list.map(l => {
-            const source = `https://github.com/${survey.user}/${l.repo}`;
-            const name = l.live ? `[**${l.name}**](${l.homepage})` : `[**${l.name}**](${source})`;
-            // No-break spaces keep a characteristic on one line.
-            return `- ${name} \`${l.text.replace(/ /g, '\u00a0')}\`${l.live ? ` · [source](${source})` : ''}<br>${l.remark}`;
-        }),
-    ].join('\n')).join('\n\n');
+const source = (survey, l) => `https://github.com/${survey.user}/${l.repo}`;
+const escape = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// A card opens the thing itself when it runs in a browser, else its repository.
+function card(survey, l) {
+    const file = `chart/plans/${l.repo.toLowerCase()}`;
+    return `<a href="${l.live ? l.homepage : source(survey, l)}"><picture><source media="(prefers-color-scheme: dark)" srcset="${file}-night.svg"><img width="404" src="${file}-paper.svg" alt="${escape(`${l.name}: ${l.plan}`)}"></picture></a>`;
+}
+
+function line(survey, l) {
+    const name = `[**${l.name}**](${l.live ? l.homepage : source(survey, l)})`;
+    // No-break spaces keep a characteristic on one line.
+    return `- ${name} \`${l.text.replace(/ /g, '\u00a0')}\`${l.live ? ` · [source](${source(survey, l)})` : ''}<br>${l.remark}`;
+}
+
+function sections(survey) {
+    return lights(survey).filter(s => s.lights.length).map(({ title, lights: list }) => {
+        const cards = list.filter(l => l.plan), rest = list.filter(l => !l.plan), live = cards.filter(l => l.live);
+        return [
+            `### ${title}`,
+            cards.length && `<p align="center">\n${cards.map(l => card(survey, l)).join('\n')}\n</p>`,
+            live.length && `<p align="center"><sub>Source: ${live.map(l => `<a href="${source(survey, l)}">${escape(l.name)}</a>`).join(' · ')}</sub></p>`,
+            rest.length && rest.map(l => line(survey, l)).join('\n'),
+        ].filter(Boolean).join('\n\n');
+    }).join('\n\n');
 }
 
 function tally(survey) {
@@ -30,7 +45,7 @@ function tally(survey) {
 }
 
 export function render(text, survey) {
-    const parts = { lights: `\n${lightList(survey)}\n`, tally: tally(survey) };
+    const parts = { lights: `\n${sections(survey)}\n`, tally: tally(survey) };
     for (const [name, body] of Object.entries(parts)) {
         const open = `<!-- chart:${name} -->`, close = `<!-- /chart:${name} -->`;
         const a = text.indexOf(open), b = text.indexOf(close);

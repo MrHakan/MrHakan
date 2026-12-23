@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { draw } from './draw.mjs';
-import { character } from './lights.mjs';
+import { character, lights } from './lights.mjs';
+import { drawPlan } from './plans.mjs';
 import { render } from './readme.mjs';
 import { rings, survey as sound, toField, toPath } from './seabed.mjs';
 
@@ -29,6 +30,17 @@ for (const format of ['wide', 'tall']) for (const display of ['paper', 'night'])
         }
     });
 }
+
+test('every plan draws, day and night', () => {
+    const plans = lights(real).flatMap(s => s.lights).filter(l => l.plan);
+    assert.ok(plans.length);
+    for (const l of plans) for (const display of ['paper', 'night']) {
+        const svg = drawPlan(l, display);
+        sane(svg);
+        assert.ok(svg.length < 60_000, `${l.repo} is ${svg.length} bytes`);
+        assert.equal(svg, drawPlan(l, display));
+    }
+});
 
 test('the same survey gives the same chart', () => {
     assert.equal(draw(real, 'paper', 'wide').svg, draw(real, 'paper', 'wide').svg);

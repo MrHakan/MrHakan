@@ -9,27 +9,12 @@ import { join } from 'node:path';
 import { passage, rings, rng, simplify, survey as sound, toField, toPath } from './seabed.mjs';
 import { Lettering, width, wrap } from './lettering.mjs';
 import { lights } from './lights.mjs';
+import { DISPLAYS } from './palette.mjs';
+import { drawPlan } from './plans.mjs';
 import { updateReadme } from './readme.mjs';
 
 const LINES = 26, DAYS = 14;            // 26 lines of 14 soundings: 52 whole weeks
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-const DISPLAYS = {
-    // Admiralty paper: buff land, green that dries, blue shoals, white deeps, magenta notes.
-    paper: {
-        land: '#f3e1ab', dry: '#c6d5a3', tints: ['#a6d3ec', '#c8e4f3', '#e6f2f9', '#ffffff'],
-        coast: '#2b2a26', contour: '#86a9bd', safety: '#3f6d88', shoal: '#1d1f21', deep: '#5b6a75',
-        ink: '#1b1b1a', soft: '#55585a', note: '#a62c84', halo: '#ffffff', track: '#4c4f54',
-        flare: () => '#c13a99', plate: '#ffffff',
-    },
-    // S-52 at night: the same sea with the lamps out, so the bridge keeps its eyes.
-    night: {
-        land: '#38321f', dry: '#2b4537', tints: ['#184062', '#132d46', '#0f1e2f', '#0d1117'],
-        coast: '#8d835f', contour: '#37546b', safety: '#7f97a8', shoal: '#d5dde3', deep: '#8797a3',
-        ink: '#e3e8ec', soft: '#a3adb5', note: '#cf6db5', halo: '#0d1117', track: '#e8693c',
-        flare: l => (l.live ? '#3ddc84' : '#ffd54a'), plate: '#0d1117',
-    },
-};
 
 const FORMATS = {
     wide: {
@@ -263,7 +248,7 @@ ${frame}
 }
 
 // ---------- pieces ----------
-const STAR = Array.from({ length: 10 }, (_, i) => {
+export const STAR = Array.from({ length: 10 }, (_, i) => {
     const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 1.9 : 4.8;
     return `${i ? 'L' : 'M'}${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
 }).join('') + 'z';
@@ -480,5 +465,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         writeFileSync(join(outDir, `${display}-${format}.svg`), svg);
         console.log(`${display}-${format}.svg  ${(svg.length / 1024).toFixed(0)} KB  ${stats.placed}/${stats.labels} names  ${stats.soundings} soundings${stats.dropped.length ? '  no room for: ' + stats.dropped.join(', ') : ''}`);
     }
+    const plans = lights(data).flatMap(s => s.lights).filter(l => l.plan);
+    mkdirSync(join(outDir, 'plans'), { recursive: true });
+    for (const l of plans) for (const display of Object.keys(DISPLAYS)) writeFileSync(join(outDir, 'plans', `${l.repo.toLowerCase()}-${display}.svg`), drawPlan(l, display));
+    console.log(`${plans.length} plans, each for day and night`);
     if (!process.argv.includes('--no-readme')) updateReadme(data, new URL('../README.md', import.meta.url));
 }

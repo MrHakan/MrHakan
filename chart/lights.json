@@ -1,42 +1,42 @@
 {
-  "about": "The List of Lights: which projects get a light, in README order. Everything with a number in it comes from survey.json; edit names, remarks and order here, then run node chart/draw.mjs.",
+  "about": "The List of Lights: which projects get a light, in README order. A light with a plan gets a card: the plan is its text, the picture is in plans.mjs. Everything with a number in it comes from survey.json; edit names, texts and order here, then run node chart/draw.mjs.",
   "sections": [
     {
       "title": "For the bridge",
       "lights": [
-        { "repo": "bridge3d", "name": "Bridge 3D", "remark": "A bridge simulator in the browser: ECDIS, X-band radar and the view ahead, with live COLREG traffic in the Istanbul and Çanakkale Straits." },
-        { "repo": "colreg3d", "name": "COLREG 3D", "remark": "Learn navigation lights, day shapes and aspect on 3D vessels, Rules 5 to 31." },
-        { "repo": "stability3d", "name": "Stability 3D", "remark": "Load a 156,000 DWT tanker and watch trim, GZ, shear force and bending moment respond." },
-        { "repo": "ukc-planner", "name": "UKC Planner", "remark": "Under-keel clearance, squat, tidal window and bridge air clearance for a passage." },
-        { "repo": "tropical-storm-simulation", "name": "Storm Card", "remark": "The storm is hidden. Read the barometer, wind and swell, find its centre, choose the avoiding action." },
-        { "repo": "polaris", "name": "Polaris", "remark": "Take a ship through Arctic ice beside a navigator that shows its reasoning." },
-        { "repo": "inert-gas-simulator", "name": "IGS Simulator", "remark": "The inert gas system of a crude oil tanker, in 3D and running." },
-        { "repo": "port-congestion-sim", "name": "Roadstead", "remark": "Why ships wait: watch the queue for a berth, then plan the quay by hand." },
-        { "repo": "weather-map-game", "name": "Weather Map Game", "remark": "Learn to read a surface pressure chart by working on one. Turkish and English." },
-        { "repo": "lsaffe", "name": "DeckWatch", "remark": "LSA and FFE inspections on an Android phone, offline." },
-        { "repo": "bonded-store", "name": "Bonded Store", "remark": "Slop chest sales on an Android phone, offline." }
+        {"repo": "bridge3d", "name": "Bridge 3D", "remark": "A bridge simulator in the browser: ECDIS, X-band radar and the view ahead, with live COLREG traffic in the Istanbul and Çanakkale Straits.", "plan": "ECDIS, X-band radar and the view ahead, with live traffic in the Istanbul Strait."},
+        {"repo": "colreg3d", "name": "COLREG 3D", "remark": "Learn navigation lights, day shapes and aspect on 3D vessels, Rules 5 to 31.", "plan": "Lights, day shapes and aspect on 3D vessels. COLREG Rules 5 to 31."},
+        {"repo": "stability3d", "name": "Stability 3D", "remark": "Load a 156,000 DWT tanker and watch trim, GZ, shear force and bending moment respond.", "plan": "Load a 156,000 DWT tanker and watch trim, GZ, shear and bending respond."},
+        {"repo": "tropical-storm-simulation", "name": "Storm Card", "remark": "The storm is hidden. Read the barometer, wind and swell, find its centre, choose the avoiding action.", "plan": "The storm is hidden. Read wind and swell, find its centre, take avoiding action."},
+        {"repo": "weather-map-game", "name": "Weather Map Game", "remark": "Learn to read a surface pressure chart by working on one. Turkish and English.", "plan": "Learn to read a surface pressure chart by working on one."},
+        {"repo": "lsaffe", "name": "DeckWatch", "remark": "LSA and FFE inspections on an Android phone, offline.", "plan": "LSA and FFE inspections on an Android phone, offline."},
+        {"repo": "ukc-planner", "name": "UKC Planner", "remark": "Under-keel clearance, squat, tidal window and bridge air clearance for a passage."},
+        {"repo": "polaris", "name": "Polaris", "remark": "Take a ship through Arctic ice beside a navigator that shows its reasoning."},
+        {"repo": "inert-gas-simulator", "name": "IGS Simulator", "remark": "The inert gas system of a crude oil tanker, in 3D and running."},
+        {"repo": "port-congestion-sim", "name": "Roadstead", "remark": "Why ships wait: watch the queue for a berth, then plan the quay by hand."},
+        {"repo": "bonded-store", "name": "Bonded Store", "remark": "Slop chest sales on an Android phone, offline."}
       ]
     },
     {
       "title": "Games and worlds",
       "lights": [
-        { "repo": "WorldForge", "name": "WorldForge", "remark": "Grow a world from a single word, watch a thousand years of its history, then change what happened." },
-        { "repo": "science-around-us", "name": "Around Us", "remark": "167 ideas from physics, chemistry, biology and Earth science, each with a 3D lab." },
-        { "repo": "infinite-minesweeper", "name": "Infinite Minesweeper", "remark": "Minesweeper without edges, and a new world every day." },
-        { "repo": "Cubby", "name": "Cubby", "remark": "A precision platformer in 59 levels." },
-        { "repo": "Minecraft-Client", "name": "Minecraft Client", "remark": "Agalar Hack, a Fabric utility mod for anarchy servers." },
-        { "repo": "deadlock-modkit", "name": "Deadlock Modkit", "remark": "Custom heroes, a mod manager and a counter-item HUD for Deadlock." },
-        { "repo": "fortnite-pirate-shop-autoclaim", "name": "Pirate Shop", "remark": "A userscript that claims every free Fortnite Item Shop item while Pirate Shop Access is active." }
+        {"repo": "WorldForge", "name": "WorldForge", "remark": "Grow a world from a single word, watch a thousand years of its history, then change what happened.", "plan": "A world from a single word, and a thousand years of its history."},
+        {"repo": "science-around-us", "name": "Around Us", "remark": "167 ideas from physics, chemistry, biology and Earth science, each with a 3D lab.", "plan": "167 ideas from everyday science, each with a 3D lab."},
+        {"repo": "infinite-minesweeper", "name": "Infinite Minesweeper", "remark": "Minesweeper without edges, and a new world every day.", "plan": "Minesweeper without edges, and a new world every day."},
+        {"repo": "Minecraft-Client", "name": "Minecraft Client", "remark": "Agalar Hack, a Fabric utility mod for anarchy servers.", "plan": "Agalar Hack, a Fabric utility mod for anarchy servers."},
+        {"repo": "deadlock-modkit", "name": "Deadlock Modkit", "remark": "Custom heroes, a mod manager and a counter-item HUD for Deadlock.", "plan": "Custom heroes, a mod manager and a counter-item HUD."},
+        {"repo": "fortnite-pirate-shop-autoclaim", "name": "Pirate Shop", "remark": "A userscript that claims every free Fortnite Item Shop item while Pirate Shop Access is active.", "plan": "Claims every free Fortnite Item Shop item while Pirate Shop Access is active."},
+        {"repo": "Cubby", "name": "Cubby", "remark": "A precision platformer in 59 levels."}
       ]
     },
     {
       "title": "For your own machine",
       "lights": [
-        { "repo": "FolderLens", "name": "FolderLens", "remark": "See what is taking up space on a Windows PC, as a tree or a treemap." },
-        { "repo": "FTPortal", "name": "FTPortal", "remark": "Move files between Windows, Android, iOS and a browser over the local network." },
-        { "repo": "gdpi-tray", "name": "gdpi-tray", "remark": "GoodbyeDPI from the Windows tray, for only the apps you pick." },
-        { "repo": "desknest", "name": "DeskNest", "remark": "Movable, tabbed groups for Windows desktop icons. Your files stay where they are." },
-        { "repo": "clipmp3", "name": "ClipMP3", "remark": "Copy a link, press a shortcut, get the audio. A tiny macOS menu bar app." }
+        {"repo": "FolderLens", "name": "FolderLens", "remark": "See what is taking up space on a Windows PC, as a tree or a treemap.", "plan": "See what is taking up space on a Windows PC."},
+        {"repo": "FTPortal", "name": "FTPortal", "remark": "Move files between Windows, Android, iOS and a browser over the local network.", "plan": "Move files between Windows, Android, iOS and a browser over the local network."},
+        {"repo": "gdpi-tray", "name": "gdpi-tray", "remark": "GoodbyeDPI from the Windows tray, for only the apps you pick.", "plan": "GoodbyeDPI from the Windows tray, for only the apps you pick."},
+        {"repo": "desknest", "name": "DeskNest", "remark": "Movable, tabbed groups for Windows desktop icons. Your files stay where they are.", "plan": "Movable, tabbed groups for Windows desktop icons."},
+        {"repo": "clipmp3", "name": "ClipMP3", "remark": "Copy a link, press a shortcut, get the audio. A tiny macOS menu bar app."}
       ]
     }
   ]

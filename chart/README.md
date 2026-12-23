@@ -5,7 +5,9 @@ flowchart LR
     A[survey.mjs] -->|asks GitHub| B[survey.json]
     B --> C[draw.mjs]
     L[lights.json] --> C
-    C --> D[four SVGs]
+    C --> D[four charts]
+    P[plans.mjs] --> C
+    C --> F[a card per plan]
     C --> E[numbers in README.md]
 ```
 
@@ -25,10 +27,13 @@ The [Chart workflow](../.github/workflows/chart.yml) does both every Thursday an
 
 | To change | Edit |
 | :-- | :-- |
-| Which projects have a light, their names, remarks and order | [`lights.json`](lights.json) |
+| Which projects have a light, their names, texts and order | [`lights.json`](lights.json) |
+| The picture on a card | that project in [`plans.mjs`](plans.mjs) |
 | The rest of the profile's words | [`../README.md`](../README.md), outside the `chart:` marks |
-| Colours, day and night | `DISPLAYS` in [`draw.mjs`](draw.mjs) |
+| Colours, day and night | [`palette.mjs`](palette.mjs) |
 | What a characteristic such as `Fl G 3s 2m` says | [`lights.mjs`](lights.mjs) |
+
+A light with a `plan` in `lights.json` gets a card, and one without gets a line under the cards. A new plan needs a picture of the same name in `plans.mjs`.
 
 ## What is measured and what is made up
 
