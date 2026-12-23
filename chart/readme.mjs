@@ -3,6 +3,7 @@
 // from the survey and lights.json, and leaves every other word alone.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { lights } from './lights.mjs';
+import { themed } from './markup.mjs';
 import { shipMarkup } from './ship.mjs';
 import { long } from './draw.mjs';
 
@@ -45,8 +46,12 @@ function tally(survey) {
     return `Corrected to ${long(survey.surveyed)}: ${count(repos.length)} public repositories, ${count(sum(repos, r => r.stars))} stars and ${count(sum(repos, r => r.downloads))} release downloads, written mostly in ${and(top)}.`;
 }
 
+// Upright on phones, and beside the profile's side column on a small tablet.
+const CHART = { tall: { media: '(max-width: 599px), (min-width: 768px) and (max-width: 849px)' }, wide: {} };
+const hero = () => `<a href="https://mrhakan.github.io/">${themed("MrHakan's last year on GitHub drawn as a nautical chart. Every sounding is one day's contributions, quiet spells are land, and projects are lights on the day each one began.", display => Object.keys(CHART).map(f => `chart/${display}-${f}.svg`), '100%', CHART)}</a>`;
+
 export function render(text, survey) {
-    const parts = { lights: `\n${sections(survey)}\n`, tally: tally(survey), ship: shipMarkup(survey) };
+    const parts = { hero: hero(), lights: `\n${sections(survey)}\n`, tally: tally(survey), ship: shipMarkup(survey) };
     for (const [name, body] of Object.entries(parts)) {
         const open = `<!-- chart:${name} -->`, close = `<!-- /chart:${name} -->`;
         const a = text.indexOf(open), b = text.indexOf(close);

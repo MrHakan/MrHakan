@@ -6,7 +6,7 @@ import { draw } from './draw.mjs';
 import { character, lights } from './lights.mjs';
 import { drawPlan } from './plans.mjs';
 import { render } from './readme.mjs';
-import { CARGO, shipFiles, shipMarkup, stowage } from './ship.mjs';
+import { CARGO, LAYOUTS, shipFiles, shipMarkup, tierStarts } from './ship.mjs';
 import { rings, survey as sound, toField, toPath } from './seabed.mjs';
 
 const real = JSON.parse(readFileSync(new URL('survey.json', import.meta.url), 'utf8'));
@@ -49,7 +49,7 @@ test('the ship is whole: every picture on the page is drawn, every container abo
     const used = new Set([...markup.matchAll(/chart\/ship\/([\w.-]+\.svg)/g)].map(m => m[1]));
     assert.deepEqual([...used].sort(), [...files.keys()].sort());
     assert.equal(new Set(CARGO.map(c => c.id)).size, CARGO.length);
-    assert.deepEqual(stowage().flat(), CARGO);
+    for (const c of CARGO) assert.equal(markup.split(`src="chart/ship/${c.id}.svg"`).length, 2, c.name);
 });
 
 test('counts on the containers are the survey\'s', () => {
@@ -60,17 +60,39 @@ test('counts on the containers are the survey\'s', () => {
     for (const svg of shipFiles({ ...real, profile: undefined }).values()) sane(svg);
 });
 
-test('the pictures of the ship leave no gap', () => {
-    const markup = shipMarkup(real);
-    assert.doesNotMatch(markup.replace(/<[^>]*>/g, ''), /\s/);
-    for (const row of markup.split('<br>')) {
-        const widths = [...row.matchAll(/width="([\d.]+)%"/g)].map(m => +m[1]);
-        assert.ok(widths.reduce((a, b) => a + b, 0) <= 99.6, 'a row fits on one line');
+// Sets the pieces the way a browser does: along the line until one does not fit.
+function setLines(markup, layout) {
+    const last = Object.keys(LAYOUTS).at(-1), lines = [[]];
+    let used = 0;
+    for (const [, picture] of markup.matchAll(/<picture>(.*?)<\/picture>/g)) {
+        const own = layout !== last && picture.match(new RegExp(`<source media="${LAYOUTS[layout].media.replace(/[()]/g, '\\$&')}" srcset="([^"]+)" width="([\\d.]+)%?"`));
+        const [, src, width] = own || picture.match(/<img align="top" src="([^"]+)" width="([\d.]+)%?"/) || [null, 'chart/ship/_hull', '99.5'];
+        if (!+width) continue;
+        if (used + +width > 100) { lines.push([]); used = 0; }
+        used += +width;
+        lines.at(-1).push(src.replace('chart/ship/', '').replace('.svg', ''));
+    }
+    return lines;
+}
+
+test('she is stowed to suit the screen, never more than five high', () => {
+    for (const n of [24, 23, 22, 21]) for (const [layout, L] of Object.entries(LAYOUTS)) {
+        const cargo = CARGO.slice(0, n), markup = shipMarkup(real, cargo), lines = setLines(markup, layout), tiers = tierStarts(n, L.bays).length;
+        assert.doesNotMatch(markup.replace(/<[^>]*>/g, ''), /\s/, 'no blanks between the pieces');
+        assert.ok(tiers <= 5, `${tiers} tiers`);
+        assert.equal(lines.length, tiers + 2, `${layout} with ${n}: bridge, ${tiers} tiers, hull`);
+        assert.match(lines[0][0], /^_top/);
+        assert.match(lines.at(-1)[0], /^_hull/);
+        lines.slice(1, -1).forEach((line, i) => {
+            assert.equal(line[0], `_aft${i}-${layout}`);
+            const boxes = line.filter(p => !p.startsWith('_')).length;
+            assert.equal(boxes, i || n % L.bays === 0 ? L.bays : n % L.bays);
+        });
     }
 });
 
-test('she still floats with fewer containers', () => {
-    for (const n of [1, 5, 22, 23]) for (const svg of shipFiles(real, CARGO.slice(0, n)).values()) sane(svg);
+test('no picture asks for theme and screen in one query, which GitHub overrules', () => {
+    for (const [, media] of render(readFileSync(new URL('../README.md', import.meta.url), 'utf8'), real).matchAll(/media="([^"]+)"/g)) assert.ok(!(media.includes('prefers-color-scheme') && media.includes('width')), media);
 });
 
 test('the same survey gives the same chart', () => {

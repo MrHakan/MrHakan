@@ -42,7 +42,11 @@ A light with a `plan` in `lights.json` gets a card, and one without gets a line 
 
 She carries the badges. [`cargo.json`](cargo.json) lists the containers, four to a tier with the top tier first; followers, downloads and profile views on them come from the survey.
 
-A picture in a README carries one link, so the ship is not one picture. [`ship.mjs`](ship.mjs) draws the mast, every container, the accommodation tier by tier, and the hull as separate files, and `README.md` sets them edge to edge. That is why the line in the `chart:ship` marks has no spaces in it, and must stay that way.
+A picture in a README carries one link, so the ship is not one picture. [`ship.mjs`](ship.mjs) draws the bridge, every container, the accommodation tier by tier, the foremast and the hull as separate files, and `README.md` sets them edge to edge. That is why the line in the `chart:ship` marks has no spaces in it, and must stay that way.
+
+She is restowed to suit the screen, never more than five high: 5 tiers of 5 on a phone, 4 of 6 on a small tablet, 3 of 8 on a desktop. The layouts are `LAYOUTS` in `ship.mjs`. Each piece has a width per layout, nothing at all where a layout has no use for it, and the line breaks where a tier is full.
+
+Theme and screen are never asked for in one media query. GitHub rewrites such a query for readers who have fixed their theme, and they would get the wrong size. [`markup.mjs`](markup.mjs) has the way round it.
 
 The sea bed under her is data: contributions by week over the same year. Logos are from [Simple Icons](https://simpleicons.org) (CC0), and belong to their owners.
 
