@@ -1,6 +1,6 @@
 {
   "user": "MrHakan",
-  "surveyed": "2026-12-23",
+  "surveyed": "2026-12-22",
   "corrections": [[2026,52]],
   "days": [
     ["2025-12-21",0],
@@ -369,8 +369,7 @@
     ["2026-12-19",295],
     ["2026-12-20",173],
     ["2026-12-21",42],
-    ["2026-12-22",139],
-    ["2026-12-23",119]
+    ["2026-12-22",139]
   ],
   "repos": [
     {"name":"capess","description":"https://www.needcoolshoes.com/banner?=paaKapakappk","homepage":"","created":"2020-07-07","pushed":"2020-10-26","archived":false,"stars":0,"releases":0,"downloads":0,"languages":{}},
@@ -406,12 +405,12 @@
     {"name":"game-picker","description":"Spin-the-wheel picker for my Steam backlog, with mood/time filters, learning weights and offline PWA support","homepage":"https://mrhakan.github.io/game-picker/","created":"2026-09-08","pushed":"2026-12-23","archived":false,"stars":1,"releases":0,"downloads":0,"languages":{"JavaScript":104688,"Python":93337,"HTML":3485}},
     {"name":"focusar","description":"Flutter focus timer: keep your phone face-down (optionally in an AR desk zone) to earn screen-time credits","homepage":"","created":"2026-09-08","pushed":"2026-12-02","archived":false,"stars":1,"releases":3,"downloads":7,"languages":{"Dart":324932,"Shell":916,"Kotlin":120}},
     {"name":"modpack-doctor","description":"Browser-based Minecraft modpack crash analyzer and pack scanner for Fabric, Forge, NeoForge and Quilt","homepage":"https://mrhakan.github.io/modpack-doctor/","created":"2026-09-08","pushed":"2026-12-02","archived":false,"stars":1,"releases":0,"downloads":0,"languages":{"JavaScript":30762,"HTML":5026}},
-    {"name":"universe-timeline","description":"Seeded galactic civilization simulator in the browser: empires expand, trade, ally, rebel and go to war","homepage":"https://mrhakan.github.io/universe-timeline/","created":"2026-09-09","pushed":"2026-12-02","archived":false,"stars":1,"releases":0,"downloads":0,"languages":{"HTML":7039,"JavaScript":4068}},
+    {"name":"universe-timeline","description":"Seeded galactic civilization simulator in the browser: empires expand, trade, ally, rebel and go to war","homepage":"https://mrhakan.github.io/universe-timeline/","created":"2026-09-09","pushed":"2026-12-23","archived":false,"stars":1,"releases":0,"downloads":0,"languages":{"HTML":7039,"JavaScript":4068}},
     {"name":"port-congestion-sim","description":"","homepage":"https://mrhakan.github.io/port-congestion-sim/","created":"2026-09-09","pushed":"2026-12-23","archived":false,"stars":2,"releases":0,"downloads":0,"languages":{"JavaScript":9656,"HTML":7802}},
     {"name":"ukc-planner","description":"Under keel clearance, squat, tidal window and bridge air clearance planner for deck officers (training aid)","homepage":"https://mrhakan.github.io/ukc-planner/","created":"2026-09-10","pushed":"2026-12-23","archived":false,"stars":1,"releases":0,"downloads":0,"languages":{"JavaScript":72469,"CSS":18665,"HTML":16954}},
     {"name":"WorldForge","description":"Procedural World, Civilization & Story Simulation Studio","homepage":"https://mrhakan.github.io/WorldForge/","created":"2026-09-10","pushed":"2026-12-23","archived":false,"stars":1,"releases":6,"downloads":0,"languages":{"TypeScript":596022,"CSS":26929,"JavaScript":15581,"HTML":674}},
     {"name":"repo-heat-map","description":"Static dashboard of my public GitHub activity: commit heat map, churn, branches, PRs and releases, built by Actions","homepage":"https://mrhakan.github.io/repo-heat-map/","created":"2026-09-12","pushed":"2026-12-02","archived":false,"stars":0,"releases":0,"downloads":0,"languages":{"JavaScript":21162,"HTML":10508}},
-    {"name":"chart-symbols","description":"","homepage":"","created":"2026-09-15","pushed":"2026-12-23","archived":false,"stars":1,"releases":5,"downloads":26,"languages":{"Kotlin":183267}},
+    {"name":"chart-symbols","description":"","homepage":"","created":"2026-09-15","pushed":"2026-12-23","archived":false,"stars":1,"releases":6,"downloads":26,"languages":{"Kotlin":183267}},
     {"name":"infinite-minesweeper","description":"","homepage":"https://mrhakan.github.io/infinite-minesweeper/","created":"2026-09-18","pushed":"2026-12-23","archived":false,"stars":1,"releases":0,"downloads":0,"languages":{"JavaScript":61588,"CSS":17374,"HTML":11132}},
     {"name":"lansend","description":"Send files between Windows PCs on a LAN from Explorer's Send to menu, copied directly over SMB","homepage":"","created":"2026-09-20","pushed":"2026-12-02","archived":false,"stars":0,"releases":0,"downloads":0,"languages":{"C#":73501,"PowerShell":4182}},
     {"name":"netscope","description":"Android network discovery and diagnostics app that shows the source and confidence of every value it reports","homepage":"","created":"2026-09-20","pushed":"2026-12-02","archived":false,"stars":0,"releases":1,"downloads":1,"languages":{"Kotlin":779768}},
