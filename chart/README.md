@@ -1,0 +1,48 @@
+# How the chart is drawn
+
+```mermaid
+flowchart LR
+    A[survey.mjs] -->|asks GitHub| B[survey.json]
+    B --> C[draw.mjs]
+    L[lights.json] --> C
+    C --> D[four charts]
+    P[plans.mjs] --> C
+    C --> F[a card per plan]
+    C --> E[numbers in README.md]
+```
+
+`survey.mjs` asks GitHub for a year of contributions and every public repository, and saves the answer. `draw.mjs` works from that file alone, so the same survey always gives the same chart. Plain Node, no packages.
+
+```bash
+node chart/draw.mjs
+```
+
+```bash
+node --test chart/chart.test.mjs
+```
+
+The [Chart workflow](../.github/workflows/chart.yml) does both every Thursday and commits the result as that week's correction. It also runs when these files change on `main`.
+
+## Changing things
+
+| To change | Edit |
+| :-- | :-- |
+| Which projects have a light, their names, texts and order | [`lights.json`](lights.json) |
+| The picture on a card | that project in [`plans.mjs`](plans.mjs) |
+| The rest of the profile's words | [`../README.md`](../README.md), outside the `chart:` marks |
+| Colours, day and night | [`palette.mjs`](palette.mjs) |
+| What a characteristic such as `Fl G 3s 2m` says | [`lights.mjs`](lights.mjs) |
+
+A light with a `plan` in `lights.json` gets a card, and one without gets a line under the cards. A new plan needs a picture of the same name in `plans.mjs`.
+
+## What is measured and what is made up
+
+Every sounding, light, contour value and date is data. A light stands on the day its repository was created.
+
+Between two soundings the sea floor is a guess. It is interpolated on a log scale, so 2 against 5 counts as much as 100 against 250, and bent slightly so the coast looks like a coast. The track is a real passage plan: the shortest way through that field when shoal water is expensive and every light gets a berth.
+
+Names are placed by simulated annealing. When the last of the land scrolls off the chart, the title moves to a plate of its own.
+
+## Type
+
+Lettering is outlines, because an SVG in a README cannot load a font. The faces are Old Standard and Barlow Semi Condensed, both under the [SIL Open Font License](type/OFL.txt), converted by [`type/extract.py`](type/extract.py).
