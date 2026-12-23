@@ -2,7 +2,7 @@
   "about": "What the ship carries, four to a tier, top tier first. A container shows its name, or its name and what it says, or its name and a count from survey.json. Logos are in logos.json.",
   "containers": [
     {"id": "website", "name": "Website", "says": "mrhakan.github.io", "logo": "globe", "color": "#0b7fc0", "href": "https://mrhakan.github.io/"},
-    {"id": "discord", "name": "Discord", "says": "mrhakan", "logo": "discord", "color": "#5865f2"},
+    {"id": "discord", "name": "Discord", "says": "mrhakan", "logo": "discord", "color": "#5865f2", "href": "https://discord.com/widget?id=741224185522683914&theme=dark"},
     {"id": "followers", "name": "Followers", "count": "followers", "logo": "github", "color": "#0b3d91", "href": "https://github.com/MrHakan?tab=followers"},
     {"id": "downloads", "name": "Total downloads", "count": "downloads", "logo": "download", "color": "#0e7f8f", "href": "https://github.com/MrHakan?tab=repositories"},
     {"id": "views", "name": "Profile views", "count": "views", "logo": "eye", "color": "#7a3b8f", "href": "https://github.com/MrHakan"},
