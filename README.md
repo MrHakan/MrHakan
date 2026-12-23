@@ -76,7 +76,7 @@ Two bots are playing [**age of troll**](https://mrhakan.github.io/?app=ageoftrol
 - **Dark theme** swaps the paper for an ECDIS at night.
 
 <!-- chart:tally -->
-Corrected to 22 December 2026: 65 public repositories, 70 stars and 858 release downloads, written mostly in Java, JavaScript, Kotlin, Go, Python and TypeScript.
+Corrected to 22 December 2026: 65 public repositories, 70 stars and 858 release downloads, written mostly in Java, JavaScript, Kotlin, Go, TypeScript and Python.
 <!-- /chart:tally -->
 
 The chart corrects itself every week, like any chart should. [Here is how it's drawn.](chart/README.md)
