@@ -8,6 +8,8 @@ flowchart LR
     C --> D[four charts]
     P[plans.mjs] --> C
     C --> F[a card per plan]
+    S[ship.mjs] --> C
+    C --> G[the ship]
     C --> E[numbers in README.md]
 ```
 
@@ -34,6 +36,12 @@ The [Chart workflow](../.github/workflows/chart.yml) does both every Thursday an
 | What a characteristic such as `Fl G 3s 2m` says | [`lights.mjs`](lights.mjs) |
 
 A light with a `plan` in `lights.json` gets a card, and one without gets a line under the cards. A new plan needs a picture of the same name in `plans.mjs`.
+
+## The ship
+
+A picture in a README carries one link, so the ship is not one picture. [`ship.mjs`](ship.mjs) draws the mast, every container, the accommodation tier by tier, and the hull as separate files, and `README.md` sets them edge to edge. That is why the line in the `chart:ship` marks has no spaces in it, and must stay that way. A new plan is stowed by itself, and a fifth on a full tier starts another.
+
+The sea bed under her is data: contributions by week over the same year.
 
 ## What is measured and what is made up
 

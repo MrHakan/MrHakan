@@ -3,7 +3,7 @@
 // (phone). Then brings the numbers in README.md up to date.
 //
 //   node chart/draw.mjs [--survey file.json] [--out folder] [--no-readme]
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { passage, rings, rng, simplify, survey as sound, toField, toPath } from './seabed.mjs';
@@ -11,6 +11,7 @@ import { Lettering, width, wrap } from './lettering.mjs';
 import { lights } from './lights.mjs';
 import { DISPLAYS } from './palette.mjs';
 import { drawPlan } from './plans.mjs';
+import { shipFiles } from './ship.mjs';
 import { updateReadme } from './readme.mjs';
 
 const LINES = 26, DAYS = 14;            // 26 lines of 14 soundings: 52 whole weeks
@@ -465,9 +466,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         writeFileSync(join(outDir, `${display}-${format}.svg`), svg);
         console.log(`${display}-${format}.svg  ${(svg.length / 1024).toFixed(0)} KB  ${stats.placed}/${stats.labels} names  ${stats.soundings} soundings${stats.dropped.length ? '  no room for: ' + stats.dropped.join(', ') : ''}`);
     }
-    const plans = lights(data).flatMap(s => s.lights).filter(l => l.plan);
-    mkdirSync(join(outDir, 'plans'), { recursive: true });
-    for (const l of plans) for (const display of Object.keys(DISPLAYS)) writeFileSync(join(outDir, 'plans', `${l.repo.toLowerCase()}-${display}.svg`), drawPlan(l, display));
-    console.log(`${plans.length} plans, each for day and night`);
+    // A folder of drawings holds what was drawn this time and nothing older.
+    const fillFolder = (name, files) => {
+        const folder = join(outDir, name);
+        mkdirSync(folder, { recursive: true });
+        for (const old of readdirSync(folder)) if (old.endsWith('.svg') && !files.has(old)) rmSync(join(folder, old));
+        for (const [file, svg] of files) writeFileSync(join(folder, file), svg);
+        console.log(`${name}/  ${files.size} drawings  ${([...files.values()].reduce((a, v) => a + v.length, 0) / 1024).toFixed(0)} KB`);
+    };
+    const sections = lights(data);
+    fillFolder('plans', new Map(sections.flatMap(s => s.lights).filter(l => l.plan).flatMap(l => Object.keys(DISPLAYS).map(d => [`${l.repo.toLowerCase()}-${d}.svg`, drawPlan(l, d)]))));
+    fillFolder('ship', shipFiles(sections, data));
     if (!process.argv.includes('--no-readme')) updateReadme(data, new URL('../README.md', import.meta.url));
 }

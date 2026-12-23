@@ -3,6 +3,7 @@
 // from the survey and lights.json, and leaves every other word alone.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { lights } from './lights.mjs';
+import { shipMarkup } from './ship.mjs';
 import { long } from './draw.mjs';
 
 const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
@@ -45,7 +46,7 @@ function tally(survey) {
 }
 
 export function render(text, survey) {
-    const parts = { lights: `\n${sections(survey)}\n`, tally: tally(survey) };
+    const parts = { lights: `\n${sections(survey)}\n`, tally: tally(survey), ship: shipMarkup(lights(survey)) };
     for (const [name, body] of Object.entries(parts)) {
         const open = `<!-- chart:${name} -->`, close = `<!-- /chart:${name} -->`;
         const a = text.indexOf(open), b = text.indexOf(close);

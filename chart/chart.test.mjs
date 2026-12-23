@@ -6,6 +6,7 @@ import { draw } from './draw.mjs';
 import { character, lights } from './lights.mjs';
 import { drawPlan } from './plans.mjs';
 import { render } from './readme.mjs';
+import { shipFiles, shipMarkup, stowage } from './ship.mjs';
 import { rings, survey as sound, toField, toPath } from './seabed.mjs';
 
 const real = JSON.parse(readFileSync(new URL('survey.json', import.meta.url), 'utf8'));
@@ -39,6 +40,32 @@ test('every plan draws, day and night', () => {
         sane(svg);
         assert.ok(svg.length < 60_000, `${l.repo} is ${svg.length} bytes`);
         assert.equal(svg, drawPlan(l, display));
+    }
+});
+
+test('the ship is whole: every picture on the page is drawn, every project aboard once', () => {
+    const sections = lights(real), files = shipFiles(sections, real), markup = shipMarkup(sections);
+    for (const [name, svg] of files) { sane(svg); assert.ok(svg.length < 60_000, `${name} is ${svg.length} bytes`); }
+    const used = new Set([...markup.matchAll(/chart\/ship\/([\w.-]+\.svg)/g)].map(m => m[1]));
+    assert.deepEqual([...used].sort(), [...files.keys()].sort());
+    const aboard = stowage(sections).flat().map(c => c.id), projects = sections.flatMap(s => s.lights).filter(l => l.plan).map(l => l.repo);
+    assert.deepEqual([...aboard].sort(), [...projects, 'ageoftroll'].sort());
+    for (const c of stowage(sections).flat()) assert.equal(markup.split(`href="${c.href}"`).length, 2, `${c.name} has one link`);
+});
+
+test('the pictures of the ship leave no gap', () => {
+    const markup = shipMarkup(lights(real));
+    assert.doesNotMatch(markup.replace(/<[^>]*>/g, ''), /\s/);
+    for (const row of markup.split('<br>')) {
+        const widths = [...row.matchAll(/width="([\d.]+)%"/g)].map(m => +m[1]);
+        assert.ok(widths.reduce((a, b) => a + b, 0) <= 99.6, 'a row fits on one line');
+    }
+});
+
+test('she still floats with a card more or fewer', () => {
+    for (const drop of [1, 2, 3, 9]) {
+        const sections = lights(real).map((s, i) => (i ? s : { ...s, lights: s.lights.slice(drop) }));
+        for (const svg of shipFiles(sections, real).values()) sane(svg);
     }
 });
 
