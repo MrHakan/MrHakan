@@ -24,9 +24,9 @@ const WIDE = 880, BOX = 160, HIGH = 100, HOUSE = 122;    // the page's width, an
 // The widths of a README on GitHub go up with the screen, drop at 768 where the
 // profile's side column appears, and stop at 846 px.
 export const LAYOUTS = {
-    narrow: { bays: 5, house: 104, box: 138, fore: 86, media: '(max-width: 479px)', hull: 236, sea: 100, top: 112, name: 50, small: 13 },
-    middle: { bays: 6, house: 112, box: 112, fore: 96, media: '(min-width: 480px) and (max-width: 659px), (min-width: 768px) and (max-width: 945px)', hull: 214, sea: 92, top: 86, name: 44, small: 11 },
-    wide: { bays: 8, house: 114, box: 83, fore: 102, media: '(min-width: 660px) and (max-width: 767px), (min-width: 946px)', hull: 196, sea: 84, top: 72, name: 38, small: 9 },
+    narrow: { bays: 5, house: 104, box: 138, fore: 86, media: '(max-width: 479.98px)', hull: 236, sea: 100, top: 112, name: 50, small: 13 },
+    middle: { bays: 6, house: 112, box: 112, fore: 96, media: '(min-width: 480px) and (max-width: 659.98px), (min-width: 768px) and (max-width: 945.98px)', hull: 214, sea: 92, top: 86, name: 44, small: 11 },
+    wide: { bays: 8, house: 114, box: 83, fore: 102, media: '(min-width: 660px) and (max-width: 767.98px), (min-width: 946px)', hull: 196, sea: 84, top: 72, name: 38, small: 9 },
 };
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 const LOGOS = read('logos.json');
@@ -219,5 +219,5 @@ export function shipMarkup(survey, cargo = CARGO) {
         if (names.some(n => spare(n) > 0)) out += piece('', n => ['_sky', Math.max(0, spare(n))]);
     });
     out += piece('', n => [`_fore-${n}`, LAYOUTS[n].fore]);
-    return `<p>${out}<a href="https://mrhakan.github.io/">${themed('The MrHakan, a container ship under way', display => names.map(n => `chart/ship/_hull-${n}-${display}.svg`), '99.5%', LAYOUTS)}</a></p>`;
+    return `<p>${out}<a href="https://mrhakan.github.io/">${themed('The MrHakan, a container ship under way', (display, n) => `chart/ship/_hull-${n}-${display}.svg`, '99.5%', LAYOUTS)}</a></p>`;
 }

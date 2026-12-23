@@ -47,8 +47,11 @@ function tally(survey) {
 }
 
 // Upright on phones, and beside the profile's side column on a small tablet.
-const CHART = { tall: { media: '(max-width: 599px), (min-width: 768px) and (max-width: 849px)' }, wide: {} };
-const hero = () => `<a href="https://mrhakan.github.io/">${themed("MrHakan's last year on GitHub drawn as a nautical chart. Every sounding is one day's contributions, quiet spells are land, and projects are lights on the day each one began.", display => Object.keys(CHART).map(f => `chart/${display}-${f}.svg`), '100%', CHART)}</a>`;
+const CHART = {
+    tall: { media: '(max-width: 599.98px), (min-width: 768px) and (max-width: 849.98px)' },
+    wide: { media: '(min-width: 600px) and (max-width: 767.98px), (min-width: 850px)' },
+};
+const hero = () => `<a href="https://mrhakan.github.io/">${themed("MrHakan's last year on GitHub drawn as a nautical chart. Every sounding is one day's contributions, quiet spells are land, and projects are lights on the day each one began.", (display, format) => `chart/${display}-${format}.svg`, '100%', CHART)}</a>`;
 
 export function render(text, survey) {
     const parts = { hero: hero(), lights: `\n${sections(survey)}\n`, tally: tally(survey), ship: shipMarkup(survey) };
