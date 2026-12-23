@@ -146,13 +146,14 @@ export function draw(data, display, format) {
         for (const far of [0, 12, 26]) {
             for (const k of [-3, -2, -1, 0, 1, 2, 3]) {
                 const y = l.y - h / 2 + k * 6 * S, off = far + Math.abs(k) * 5;
-                spots.push({ x: l.x + 8 + far, y, side: 1, off }, { x: l.x - 8 - far - w, y, side: -1, off });
+                spots.push({ x: l.x + 8 + far, y, side: 1, off, far }, { x: l.x - 8 - far - w, y, side: -1, off, far });
             }
-            spots.push({ x: l.x - w / 2, y: l.y - h - 6 - far, side: 0, off: far + 9 }, { x: l.x - w / 2, y: l.y + 7 + far, side: 0, off: far + 9 });
+            spots.push({ x: l.x - w / 2, y: l.y - h - 6 - far, side: 0, off: far + 9, far }, { x: l.x - w / 2, y: l.y + 7 + far, side: 0, off: far + 9, far });
         }
-        // Names set well off their light get a leader, which may not cross another name.
+        // A name set off its light gets a leader, which may not cross another
+        // name or another light: the reader would pin it on the wrong one.
         const lead = s => {
-            if (s.off < 20) return null;
+            if (!s.far) return null;
             const up = s.y < l.y, from = s.side ? [l.x + 5 * s.side, l.y] : [l.x, l.y + (up ? -6 : 6)];
             const to = s.side ? [s.side === 1 ? s.x - 2 : s.x + w + 2, s.y + 8 * S] : [l.x, up ? s.y + h + 1 : s.y - 1];
             return { from, to, x: Math.min(from[0], to[0]), y: Math.min(from[1], to[1]), w: Math.abs(from[0] - to[0]) + 0.1, h: Math.abs(from[1] - to[1]) + 0.1 };
@@ -171,8 +172,9 @@ export function draw(data, display, format) {
         }
         labels.push({ deep: p, text, w, h, spots });
     }
-    const stars = lit.map(l => ({ x: l.x - 6, y: l.y - 6, w: 12, h: 12 }));
-    const peaks = deeps.map(p => ({ x: p.x - 9, y: p.y - 6, w: 18, h: 12 }));
+    const stars = lit.map(l => ({ of: l, x: l.x - 6, y: l.y - 6, w: 12, h: 12 }));
+    // Kept clear if possible: the two record soundings, and where the track ends.
+    const peaks = [...deeps, points.at(-1)].map(p => ({ x: p.x - 9, y: p.y - 6, w: 18, h: 12 }));
     const trackDots = [];
     for (let i = 1; i < legs.length; i++) {
         const [ax, ay] = legs[i - 1], [bx, by] = legs[i], n = Math.ceil(Math.hypot(bx - ax, by - ay) / 6);
@@ -214,7 +216,7 @@ export function draw(data, display, format) {
     const flares = [];
     for (const l of lit) {
         const label = placed.find(p => p.light === l);
-        const turn = flareTurn(l, label, box, [...placed.map(p => p.at), ...stars.filter(o => o.x !== l.x - 6 || o.y !== l.y - 6), ...flares]);
+        const turn = flareTurn(l, label, box, [...placed.map(p => p.at), ...stars.filter(o => o.of !== l), ...flares]);
         flares.push(flareBox(l, turn));
         const delay = l.period ? ` style="animation-delay:-${(seed(l.repo) * l.period).toFixed(2)}s"` : '';
         out.push(`<g transform="translate(${l.x.toFixed(1)} ${l.y.toFixed(1)})"><path${l.period ? ` class="fl${l.period}"${delay}` : ''} transform="rotate(${turn})" fill="${C.flare(l)}" d="M3 0C8-1 12-3.6 16-3.4a3.4 3.4 0 0 1 0 6.8C12 3.6 8 1 3 0z"/><path fill="${C.ink}" stroke="${C.halo}" stroke-width=".7" paint-order="stroke" d="${STAR}"/><circle r=".9" fill="${C.halo}"/></g>`);
@@ -313,6 +315,7 @@ function settle(labels, { box, walls, stars, peaks, trackDots }) {
             cost: s.off * (s.off >= 20 ? 1.6 : 1) + (outside(s) ? 5000 : 0)
                 + walls.reduce((a, w) => a + shared(s, w), 0) * 4
                 + stars.reduce((a, w) => a + shared(s, w) * 6 + shared(s, { x: w.x - 7, y: w.y - 13, w: w.w + 14, h: 13 }) * 0.25, 0)
+                + (s.lead && stars.some(o => o.of !== l.light && overlap(s.lead, o)) ? 400 : 0)
                 + peaks.reduce((a, w) => a + shared(s, w), 0) * 3
                 + trackDots.filter(([x, y]) => x > s.x - 2 && x < s.x + s.w + 2 && y > s.y - 2 && y < s.y + s.h + 2).length * 5,
         }));

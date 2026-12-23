@@ -9,14 +9,14 @@ const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
 const count = n => n.toLocaleString('en-US');
 const and = list => list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0];
 
-function lightTables(survey) {
+function lightList(survey) {
     return lights(survey).filter(s => s.lights.length).map(({ title, lights: list }) => [
         `### ${title}`, '',
-        '| Light | What it is |', '| :-- | :-- |',
         ...list.map(l => {
             const source = `https://github.com/${survey.user}/${l.repo}`;
             const name = l.live ? `[**${l.name}**](${l.homepage})` : `[**${l.name}**](${source})`;
-            return `| ${name.replace(/ (?=[^\]]*\*\*\])/g, '&nbsp;')}<br>\`${l.text.replace(/ /g, '\u00a0')}\` | ${l.remark}${l.live ? ` [Source](${source})` : ''} |`;
+            // No-break spaces keep a characteristic on one line.
+            return `- ${name} \`${l.text.replace(/ /g, '\u00a0')}\`${l.live ? ` · [source](${source})` : ''}<br>${l.remark}`;
         }),
     ].join('\n')).join('\n\n');
 }
@@ -30,7 +30,7 @@ function tally(survey) {
 }
 
 export function render(text, survey) {
-    const parts = { lights: `\n${lightTables(survey)}\n`, tally: tally(survey) };
+    const parts = { lights: `\n${lightList(survey)}\n`, tally: tally(survey) };
     for (const [name, body] of Object.entries(parts)) {
         const open = `<!-- chart:${name} -->`, close = `<!-- /chart:${name} -->`;
         const a = text.indexOf(open), b = text.indexOf(close);

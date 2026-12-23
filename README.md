@@ -19,41 +19,35 @@ A light's rhythm says how lately I worked on it: `Fl 3s` this week, `5s` this mo
 
 ### For the bridge
 
-| Light | What it is |
-| :-- | :-- |
-| [**Bridge&nbsp;3D**](https://mrhakan.github.io/bridge3d/)<br>`Fl G 3s 2m` | A bridge simulator in the browser: ECDIS, X-band radar and the view ahead, with live COLREG traffic in the Istanbul and Çanakkale Straits. [Source](https://github.com/MrHakan/bridge3d) |
-| [**COLREG&nbsp;3D**](https://mrhakan.github.io/colreg3d/)<br>`Fl G 3s 2m` | Learn navigation lights, day shapes and aspect on 3D vessels, Rules 5 to 31. [Source](https://github.com/MrHakan/colreg3d) |
-| [**Stability&nbsp;3D**](https://mrhakan.github.io/stability3d/)<br>`Fl G 5s 2m` | Load a 156,000 DWT tanker and watch trim, GZ, shear force and bending moment respond. [Source](https://github.com/MrHakan/stability3d) |
-| [**UKC&nbsp;Planner**](https://mrhakan.github.io/ukc-planner/)<br>`Fl G 3s 1m` | Under-keel clearance, squat, tidal window and bridge air clearance for a passage. [Source](https://github.com/MrHakan/ukc-planner) |
-| [**Storm&nbsp;Card**](https://mrhakan.github.io/tropical-storm-simulation/)<br>`Fl G 3s 1m` | The storm is hidden. Read the barometer, wind and swell, find its centre, choose the avoiding action. [Source](https://github.com/MrHakan/tropical-storm-simulation) |
-| [**Polaris**](https://mrhakan.github.io/polaris/)<br>`Fl G 3s 1m` | Take a ship through Arctic ice beside a navigator that shows its reasoning. [Source](https://github.com/MrHakan/polaris) |
-| [**IGS&nbsp;Simulator**](https://mrhakan.github.io/inert-gas-simulator/)<br>`Fl G 3s 1m` | The inert gas system of a crude oil tanker, in 3D and running. [Source](https://github.com/MrHakan/inert-gas-simulator) |
-| [**Roadstead**](https://mrhakan.github.io/port-congestion-sim/)<br>`Fl G 3s 2m` | Why ships wait: watch the queue for a berth, then plan the quay by hand. [Source](https://github.com/MrHakan/port-congestion-sim) |
-| [**Weather&nbsp;Map&nbsp;Game**](https://mrhakan.github.io/weather-map-game/)<br>`Fl G 3s 1m` | Learn to read a surface pressure chart by working on one. Turkish and English. [Source](https://github.com/MrHakan/weather-map-game) |
-| [**DeckWatch**](https://github.com/MrHakan/lsaffe)<br>`Fl 5s 1m 8M` | LSA and FFE inspections on an Android phone, offline. |
-| [**Bonded&nbsp;Store**](https://github.com/MrHakan/bonded-store)<br>`Fl 5s 1m 12M` | Slop chest sales on an Android phone, offline. |
+- [**Bridge 3D**](https://mrhakan.github.io/bridge3d/) `Fl G 3s 2m` · [source](https://github.com/MrHakan/bridge3d)<br>A bridge simulator in the browser: ECDIS, X-band radar and the view ahead, with live COLREG traffic in the Istanbul and Çanakkale Straits.
+- [**COLREG 3D**](https://mrhakan.github.io/colreg3d/) `Fl G 3s 2m` · [source](https://github.com/MrHakan/colreg3d)<br>Learn navigation lights, day shapes and aspect on 3D vessels, Rules 5 to 31.
+- [**Stability 3D**](https://mrhakan.github.io/stability3d/) `Fl G 5s 2m` · [source](https://github.com/MrHakan/stability3d)<br>Load a 156,000 DWT tanker and watch trim, GZ, shear force and bending moment respond.
+- [**UKC Planner**](https://mrhakan.github.io/ukc-planner/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/ukc-planner)<br>Under-keel clearance, squat, tidal window and bridge air clearance for a passage.
+- [**Storm Card**](https://mrhakan.github.io/tropical-storm-simulation/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/tropical-storm-simulation)<br>The storm is hidden. Read the barometer, wind and swell, find its centre, choose the avoiding action.
+- [**Polaris**](https://mrhakan.github.io/polaris/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/polaris)<br>Take a ship through Arctic ice beside a navigator that shows its reasoning.
+- [**IGS Simulator**](https://mrhakan.github.io/inert-gas-simulator/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/inert-gas-simulator)<br>The inert gas system of a crude oil tanker, in 3D and running.
+- [**Roadstead**](https://mrhakan.github.io/port-congestion-sim/) `Fl G 3s 2m` · [source](https://github.com/MrHakan/port-congestion-sim)<br>Why ships wait: watch the queue for a berth, then plan the quay by hand.
+- [**Weather Map Game**](https://mrhakan.github.io/weather-map-game/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/weather-map-game)<br>Learn to read a surface pressure chart by working on one. Turkish and English.
+- [**DeckWatch**](https://github.com/MrHakan/lsaffe) `Fl 5s 1m 8M`<br>LSA and FFE inspections on an Android phone, offline.
+- [**Bonded Store**](https://github.com/MrHakan/bonded-store) `Fl 5s 1m 12M`<br>Slop chest sales on an Android phone, offline.
 
 ### Games and worlds
 
-| Light | What it is |
-| :-- | :-- |
-| [**WorldForge**](https://mrhakan.github.io/WorldForge/)<br>`Fl G 3s 1m` | Grow a world from a single word, watch a thousand years of its history, then change what happened. [Source](https://github.com/MrHakan/WorldForge) |
-| [**Around&nbsp;Us**](https://mrhakan.github.io/science-around-us/)<br>`Fl G 3s 1m` | 167 ideas from physics, chemistry, biology and Earth science, each with a 3D lab. [Source](https://github.com/MrHakan/science-around-us) |
-| [**Infinite&nbsp;Minesweeper**](https://mrhakan.github.io/infinite-minesweeper/)<br>`Fl G 3s 1m` | Minesweeper without edges, and a new world every day. [Source](https://github.com/MrHakan/infinite-minesweeper) |
-| [**Cubby**](https://mrhakan.github.io/Cubby/)<br>`F G 1m` | A precision platformer in 59 levels. [Source](https://github.com/MrHakan/Cubby) |
-| [**Minecraft&nbsp;Client**](https://github.com/MrHakan/Minecraft-Client)<br>`Fl 10s 9m 382M` | Agalar Hack, a Fabric utility mod for anarchy servers. |
-| [**Deadlock&nbsp;Modkit**](https://github.com/MrHakan/deadlock-modkit)<br>`Fl 3s 3m 127M` | Custom heroes, a mod manager and a counter-item HUD for Deadlock. |
-| [**Pirate&nbsp;Shop**](https://github.com/MrHakan/fortnite-pirate-shop-autoclaim)<br>`Fl 3s 1m` | A userscript that claims every free Fortnite Item Shop item while Pirate Shop Access is active. |
+- [**WorldForge**](https://mrhakan.github.io/WorldForge/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/WorldForge)<br>Grow a world from a single word, watch a thousand years of its history, then change what happened.
+- [**Around Us**](https://mrhakan.github.io/science-around-us/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/science-around-us)<br>167 ideas from physics, chemistry, biology and Earth science, each with a 3D lab.
+- [**Infinite Minesweeper**](https://mrhakan.github.io/infinite-minesweeper/) `Fl G 3s 1m` · [source](https://github.com/MrHakan/infinite-minesweeper)<br>Minesweeper without edges, and a new world every day.
+- [**Cubby**](https://mrhakan.github.io/Cubby/) `F G 1m` · [source](https://github.com/MrHakan/Cubby)<br>A precision platformer in 59 levels.
+- [**Minecraft Client**](https://github.com/MrHakan/Minecraft-Client) `Fl 10s 9m 382M`<br>Agalar Hack, a Fabric utility mod for anarchy servers.
+- [**Deadlock Modkit**](https://github.com/MrHakan/deadlock-modkit) `Fl 3s 3m 127M`<br>Custom heroes, a mod manager and a counter-item HUD for Deadlock.
+- [**Pirate Shop**](https://github.com/MrHakan/fortnite-pirate-shop-autoclaim) `Fl 3s 1m`<br>A userscript that claims every free Fortnite Item Shop item while Pirate Shop Access is active.
 
 ### For your own machine
 
-| Light | What it is |
-| :-- | :-- |
-| [**FolderLens**](https://github.com/MrHakan/FolderLens)<br>`Fl 5s 5m 127M` | See what is taking up space on a Windows PC, as a tree or a treemap. |
-| [**FTPortal**](https://github.com/MrHakan/FTPortal)<br>`Fl 5s 1m 93M` | Move files between Windows, Android, iOS and a browser over the local network. |
-| [**gdpi-tray**](https://github.com/MrHakan/gdpi-tray)<br>`Fl 5s 1m 3M` | GoodbyeDPI from the Windows tray, for only the apps you pick. |
-| [**DeskNest**](https://github.com/MrHakan/desknest)<br>`Fl 5s 2m` | Movable, tabbed groups for Windows desktop icons. Your files stay where they are. |
-| [**ClipMP3**](https://github.com/MrHakan/clipmp3)<br>`Fl 3s 1m 13M` | Copy a link, press a shortcut, get the audio. A tiny macOS menu bar app. |
+- [**FolderLens**](https://github.com/MrHakan/FolderLens) `Fl 5s 5m 127M`<br>See what is taking up space on a Windows PC, as a tree or a treemap.
+- [**FTPortal**](https://github.com/MrHakan/FTPortal) `Fl 5s 1m 93M`<br>Move files between Windows, Android, iOS and a browser over the local network.
+- [**gdpi-tray**](https://github.com/MrHakan/gdpi-tray) `Fl 5s 1m 3M`<br>GoodbyeDPI from the Windows tray, for only the apps you pick.
+- [**DeskNest**](https://github.com/MrHakan/desknest) `Fl 5s 2m`<br>Movable, tabbed groups for Windows desktop icons. Your files stay where they are.
+- [**ClipMP3**](https://github.com/MrHakan/clipmp3) `Fl 3s 1m 13M`<br>Copy a link, press a shortcut, get the audio. A tiny macOS menu bar app.
 
 <!-- /chart:lights -->
 
